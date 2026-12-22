@@ -1,0 +1,16 @@
+# Rust build artifacts & release binaries
+/target/
+/dist/
+*.exe
+*.rs.bk
+
+# Logs, secrets & temp files
+.env
+.env.*
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

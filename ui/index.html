@@ -1,0 +1,4603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3f4146" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MYCALC" />
+  <title>MYCALC 580X EDU — Rust Native</title>
+  
+  
+  
+  <style>
+/* ==========================================================================
+   MYCALC 580X EDU — Classic Ergonomic Scientific Calculator Layout
+   Charcoal default theme matching familiar Vietnamese student keypad layout,
+   with switchable themes (Charcoal, White, Gray, Pink, Blue).
+   ========================================================================== */
+
+:root {
+  --page-bg: #e5e9f0;
+  --shell-bg: linear-gradient(180deg, #4b4d52 0%, #3f4146 55%, #37393e 100%);
+  --shell-border: #26282c;
+  --shell-shadow: 0 22px 54px rgba(15, 23, 42, 0.28), 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  --brand-color: #f8fafc;
+  --model-color: #60a5fa;
+  --subtitle-color: #cbd5e1;
+
+  --lcd-bezel: #121316;
+  --lcd-bg: linear-gradient(180deg, #d7e1d5 0%, #cdd8cb 100%);
+  --lcd-text: #111827;
+  --lcd-muted: #374151;
+  --lcd-border: #25282c;
+
+  --key-round-bg: linear-gradient(180deg, #9ca0a8 0%, #7f848c 100%);
+  --key-round-border: #2d2f34;
+
+  --dpad-outer: #2c2e33;
+  --dpad-btn-bg: linear-gradient(180deg, #9ca0a8 0%, #838890 100%);
+  --dpad-btn-text: #1f2937;
+
+  --key-sci-bg: linear-gradient(180deg, #1d1f23 0%, #0d0e11 100%);
+  --key-sci-text: #ffffff;
+  --key-sci-border: #050506;
+
+  --key-num-bg: linear-gradient(180deg, #f8f9fa 0%, #e4e7ec 100%);
+  --key-num-text: #181a1f;
+  --key-num-border: #2b2d32;
+
+  --key-blue-bg: linear-gradient(180deg, #4a88ff 0%, #2f6ce6 100%);
+  --key-blue-text: #ffffff;
+  --key-blue-border: #1d4ed8;
+
+  --legend-shift: #f2cf66;
+  --legend-alpha: #f27c85;
+  --legend-base: #76b9f0;
+  --legend-purple: #b8a3f8;
+  --legend-white: #f1f5f9;
+
+  --calc-scale: 1;
+}
+
+/* ---- Alternative Shell Themes (Trắng Kem, Hồng Nhạt, Xanh Nhạt, Xám Xi Măng) ---- */
+.calc-shell[data-theme="cream"] {
+  --shell-bg: linear-gradient(180deg, #faf6ec 0%, #f3ecdc 55%, #e9e0cc 100%);
+  --shell-border: #cfc4ac;
+  --brand-color: #2c261d;
+  --model-color: #b45309;
+  --subtitle-color: #6b6152;
+  --lcd-bezel: #2a2824;
+  --key-round-bg: linear-gradient(180deg, #e7dfd0 0%, #d4cab6 100%);
+  --key-round-border: #a89d88;
+  --dpad-outer: #c9bfa9;
+  --dpad-btn-bg: linear-gradient(180deg, #fffdf8 0%, #ebe3d3 100%);
+  --key-sci-bg: linear-gradient(180deg, #3a352f 0%, #24201c 100%);
+  --key-sci-border: #171412;
+  --key-num-bg: linear-gradient(180deg, #fffefb 0%, #f5efe3 100%);
+  --key-num-border: #c5baa4;
+  --legend-shift: #9a4b00;
+  --legend-alpha: #c41e3a;
+  --legend-base: #0369a1;
+  --legend-purple: #6d28d9;
+  --legend-white: #2c261d;
+}
+
+.calc-shell[data-theme="pink"] {
+  --shell-bg: linear-gradient(180deg, #fff2f6 0%, #fae0ea 55%, #f3cedd 100%);
+  --shell-border: #dfa8bf;
+  --brand-color: #831843;
+  --model-color: #be185d;
+  --subtitle-color: #9d174d;
+  --lcd-bezel: #3b1c2e;
+  --key-round-bg: linear-gradient(180deg, #f8c8dc 0%, #eba5c2 100%);
+  --key-round-border: #c97b9c;
+  --dpad-outer: #df9cb8;
+  --dpad-btn-bg: linear-gradient(180deg, #fff7fa 0%, #f7d9e6 100%);
+  --key-sci-bg: linear-gradient(180deg, #4b1d36 0%, #311022 100%);
+  --key-sci-border: #1f0815;
+  --key-num-bg: linear-gradient(180deg, #ffffff 0%, #fdf2f7 100%);
+  --key-num-border: #e0a8c0;
+  --key-blue-bg: linear-gradient(180deg, #ec4899 0%, #db2777 100%);
+  --key-blue-border: #9d174d;
+  --legend-shift: #9a4b00;
+  --legend-alpha: #be123c;
+  --legend-base: #0369a1;
+  --legend-purple: #6d28d9;
+  --legend-white: #831843;
+}
+
+.calc-shell[data-theme="sky"] {
+  --shell-bg: linear-gradient(180deg, #eef7ff 0%, #d8ecfe 55%, #c2e0fb 100%);
+  --shell-border: #8fbde8;
+  --brand-color: #1e3a5f;
+  --model-color: #0369a1;
+  --subtitle-color: #3b638c;
+  --lcd-bezel: #162a42;
+  --key-round-bg: linear-gradient(180deg, #cbe3fa 0%, #a8cef4 100%);
+  --key-round-border: #78addf;
+  --dpad-outer: #9cc4ea;
+  --dpad-btn-bg: linear-gradient(180deg, #f8fcff 0%, #dbeefe 100%);
+  --key-sci-bg: linear-gradient(180deg, #1e344d 0%, #102033 100%);
+  --key-sci-border: #0a1522;
+  --key-num-bg: linear-gradient(180deg, #ffffff 0%, #f0f8ff 100%);
+  --key-num-border: #9ec5ea;
+  --legend-shift: #9a4b00;
+  --legend-alpha: #c41e3a;
+  --legend-base: #0369a1;
+  --legend-purple: #6d28d9;
+  --legend-white: #1e3a5f;
+}
+
+.calc-shell[data-theme="cement"] {
+  --shell-bg: linear-gradient(180deg, #bcc2c8 0%, #a7aeb5 55%, #949ba3 100%);
+  --shell-border: #707780;
+  --brand-color: #181c20;
+  --model-color: #1d4ed8;
+  --subtitle-color: #2d333b;
+  --lcd-bezel: #1d2126;
+  --key-round-bg: linear-gradient(180deg, #d2d6dc 0%, #b4bac2 100%);
+  --key-round-border: #6c737c;
+  --dpad-outer: #7f8790;
+  --dpad-btn-bg: linear-gradient(180deg, #e5e8ec 0%, #c7cdd4 100%);
+  --key-sci-bg: linear-gradient(180deg, #2b3036 0%, #181b1f 100%);
+  --key-sci-border: #0e1013;
+  --key-num-bg: linear-gradient(180deg, #f5f6f8 0%, #e2e5e9 100%);
+  --key-num-border: #7c838c;
+  --legend-shift: #7c3800;
+  --legend-alpha: #a6132b;
+  --legend-base: #075985;
+  --legend-purple: #5b21b6;
+  --legend-white: #181c20;
+}
+
+/* Classic 570S Style Variant */
+.calc-shell[data-model="570s"] {
+  --lcd-bg: linear-gradient(180deg, #cdd8bd 0%, #becba9 100%);
+  --model-color: #f87171;
+}
+
+/* ---- Reset & Base ---- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--page-bg);
+  color: #0f172a;
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+.app-root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  gap: 6px;
+}
+
+/* ---- Keylog Dock Bar ---- */
+.keylog-dock {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid #d5dde7;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.keylog-dock.hidden { display: none; }
+.keylog-dock.collapsed .keylog-body,
+.keylog-dock.collapsed .keylog-actions { display: none; }
+
+.keylog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.keylog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #0f172a;
+}
+.keylog-count {
+  font-weight: 600;
+  font-size: 11.5px;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.keylog-head-btns { display: flex; gap: 5px; }
+.icon-sm-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #d5dde7;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+.icon-sm-btn:hover { background: #f1f5f9; }
+
+.keylog-body {
+  min-height: 38px;
+  max-height: 76px;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 5px 7px;
+  background: #f8fafc;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-content: flex-start;
+}
+.keylog-empty { font-size: 11.5px; color: #94a3b8; padding: 3px; }
+.kcap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid #94a3b8;
+  background: linear-gradient(180deg, #ffffff 0%, #e9eef5 100%);
+  box-shadow: 0 1px 0 #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+  font-family: 'Cambria Math', 'Segoe UI', sans-serif;
+}
+.kcap.kcap-last {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.keylog-actions { display: flex; gap: 6px; }
+.kl-btn {
+  flex: 1;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.kl-btn.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+.kl-btn.primary:hover { background: #1d4ed8; }
+.kl-btn.icon-only { flex: 0 0 34px; }
+
+/* ---- Calculator Shell ---- */
+.calc-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.calc-shell {
+  position: relative;
+  width: 392px;
+  max-width: 392px;
+  flex-shrink: 0;
+  background: var(--shell-bg);
+  border: 2px solid var(--shell-border);
+  border-radius: 26px;
+  padding: 10px 13px 12px;
+  box-shadow: var(--shell-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transform: scale(var(--calc-scale));
+  transform-origin: center center;
+  transition: transform 0.14s ease;
+}
+
+/* Slim Header Bar above Black LCD Bezel */
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 7px;
+}
+.brand-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+.brand-inline:hover {
+  background: rgba(59, 130, 246, 0.16);
+}
+.brand-inline:active {
+  transform: scale(0.97);
+}
+.brand-name {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  color: var(--brand-color);
+}
+.brand-name sup { font-size: 9px; font-weight: 700; }
+.model-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--model-color);
+  letter-spacing: 0.4px;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hdr-pill {
+  height: 24px;
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--brand-color);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+.calc-shell[data-theme="cream"] .hdr-pill,
+.calc-shell[data-theme="cement"] .hdr-pill,
+.calc-shell[data-theme="sky"] .hdr-pill,
+.calc-shell[data-theme="pink"] .hdr-pill {
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+}
+.hdr-pill:hover { background: rgba(59, 130, 246, 0.28); transform: scale(1.04); }
+.hdr-pill:active { transform: scale(0.95); }
+
+/* ---- Iconic Thick Black LCD Bezel ---- */
+.lcd-bezel {
+  background: var(--lcd-bezel);
+  padding: 10px 11px 12px;
+  border-radius: 18px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.12);
+  margin-bottom: 10px;
+}
+
+.lcd-screen {
+  position: relative;
+  background: var(--lcd-bg);
+  border: 1.5px solid var(--lcd-border);
+  border-radius: 10px;
+  height: 196px;
+  min-height: 196px;
+  max-height: 196px;
+  flex-shrink: 0;
+  padding: 6px 10px 8px;
+  color: var(--lcd-text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.lcd-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+  margin-bottom: 4px;
+  gap: 4px;
+}
+.status-flags { display: flex; align-items: center; gap: 4px; }
+.sflag {
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  line-height: 14px;
+}
+.sflag.active-shift { background: #b45309; color: #fff; }
+.sflag.active-alpha { background: #dc2626; color: #fff; }
+.sflag.active-sto { background: #0284c7; color: #fff; }
+.sflag.active-pill { background: #1e293b; color: #f8fafc; }
+.sflag.hidden { display: none; }
+.status-right { display: flex; align-items: center; gap: 5px; color: var(--lcd-muted); }
+
+/* Natural Math Display Area */
+.lcd-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.lcd-main.hidden { display: none; }
+
+.lcd-expr-wrap {
+  overflow-x: auto;
+  overflow-y: auto;
+  padding: 5px 2px 4px;
+  scrollbar-width: thin;
+  cursor: text;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.lcd-expr {
+  font-family: 'Cambria Math', 'STIX Two Math', Georgia, 'Segoe UI', serif;
+  font-size: 23px;
+  line-height: 1.45;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.lcd-result {
+  font-family: 'Cambria Math', 'STIX Two Math', Georgia, 'Segoe UI', serif;
+  font-size: 27px;
+  font-weight: 700;
+  text-align: right;
+  line-height: 1.25;
+  min-height: 38px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 6px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.lcd-result.is-error {
+  color: #b91c1c;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 16px;
+}
+.lcd-hint-tag {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: #334155;
+  background: rgba(15, 23, 42, 0.1);
+  padding: 2px 5px;
+  border-radius: 4px;
+  align-self: center;
+}
+
+/* Math AST Tokens */
+.m-expr { display: inline-flex; align-items: center; gap: 1px; }
+.m-tok { display: inline-block; padding: 0 0.5px; }
+.m-op { padding: 0 2px; }
+.m-var, .m-italic { font-style: italic; }
+.m-ans { font-family: 'Segoe UI', sans-serif; font-size: 0.78em; font-weight: 700; }
+.m-func { font-family: 'Segoe UI', sans-serif; font-size: 0.82em; font-weight: 600; }
+.m-sci10 { font-size: 0.8em; font-weight: 700; }
+
+.m-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.12em;
+  background: #0f172a;
+  vertical-align: middle;
+  margin: 0 0.5px;
+  animation: blinkCursor 1s steps(1) infinite;
+}
+@keyframes blinkCursor {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+.m-slot-empty { display: inline-block; color: #64748b; font-size: 0.82em; padding: 0 2px; }
+.m-slot-active {
+  display: inline-flex;
+  align-items: center;
+  min-width: 8px;
+  min-height: 1em;
+  background: rgba(37, 99, 235, 0.16);
+  border-radius: 2px;
+}
+
+/* Textbook-Standard Fraction (full-width bar spanning max(num, den), centered math axis) */
+.m-frac, .r-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.15;
+  font-size: 0.84em;
+}
+.m-frac > .m-num, .r-frac > .r-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px 3px;
+  border-bottom: 1.7px solid currentColor;
+  text-align: center;
+  min-width: 16px;
+}
+.m-frac > .m-den, .r-frac > .r-den {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 5px 0;
+  text-align: center;
+  min-width: 16px;
+}
+.r-mixed { font-size: 0.76em; margin-left: 3px; }
+.m-mini-frac { font-size: 0.65em; margin: 0 2px; }
+
+/* Textbook-Standard Stretchable Square Root & N-th Root (seamless SVG hook + vinculum bar) */
+.m-sqrt, .r-sqrt, .m-nroot {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 2px;
+  position: relative;
+}
+.m-rad-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  width: 0.68em;
+  flex-shrink: 0;
+  margin-right: -0.5px;
+}
+.r-rad-wrap {
+  width: 0.62em;
+}
+.m-rad-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.m-rad-body, .r-rad-body {
+  border-top: 1.8px solid currentColor;
+  padding: 3px 4px 1px 3px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.15em;
+}
+.r-rad-body {
+  padding: 1px 3px 0 2px;
+}
+.m-root-idx {
+  font-size: 0.56em;
+  line-height: 1;
+  align-self: flex-start;
+  margin-right: -0.45em;
+  margin-top: 0.15em;
+  padding-right: 1px;
+  z-index: 1;
+}
+
+/* Superscript, Log Base, & Stretchable Absolute Value */
+.m-sup {
+  font-size: 0.68em;
+  align-self: flex-start;
+  margin-top: -0.18em;
+  margin-left: 0.5px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.m-logbase {
+  display: inline-flex;
+  align-items: center;
+}
+.m-sub {
+  font-size: 0.65em;
+  align-self: flex-end;
+  margin-bottom: -0.15em;
+  margin-right: 1px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.m-abs {
+  display: inline-flex;
+  align-items: stretch;
+  margin: 0 2px;
+}
+.m-abs-body {
+  display: inline-flex;
+  align-items: center;
+  border-left: 1.7px solid currentColor;
+  border-right: 1.7px solid currentColor;
+  padding: 1px 4px;
+}
+
+/* Textbook Calculus: Integral, Derivative, Summation */
+.m-integ, .m-sum, .m-deriv {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5px;
+  margin: 0 2px;
+}
+.m-grp {
+  display: inline-flex;
+  align-items: center;
+}
+.m-paren {
+  font-weight: 500;
+  margin: 0 0.5px;
+}
+.m-dx {
+  font-size: 0.85em;
+  margin-left: 1px;
+}
+.m-int-sym {
+  font-size: 1.65em;
+  line-height: 0.9;
+  font-weight: 400;
+  padding: 0 1px;
+}
+.m-int-lims {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  align-self: stretch;
+  min-height: 1.8em;
+  margin-left: -1px;
+  margin-right: 2px;
+}
+.m-lim {
+  font-size: 0.56em;
+  line-height: 1.05;
+  display: inline-flex;
+  align-items: center;
+}
+.m-lim-hi { margin-top: -2px; }
+.m-lim-lo { margin-bottom: -2px; }
+.m-sum-col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.95;
+  margin-right: 2px;
+}
+.m-sum-sym {
+  font-size: 1.35em;
+  line-height: 0.95;
+}
+.m-at {
+  display: inline-flex;
+  align-items: flex-end;
+  align-self: stretch;
+  margin-left: 1px;
+}
+.m-at-bar {
+  display: inline-block;
+  width: 1.5px;
+  align-self: stretch;
+  background: currentColor;
+  margin-right: 2px;
+}
+.m-at-sub {
+  font-size: 0.6em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.r-sci { font-size: 0.82em; }
+
+/* ---- LCD Mode Panel ---- */
+.lcd-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.35;
+  padding-right: 2px;
+}
+.lcd-panel.hidden { display: none; }
+
+/* Familiar Monochrome Scientific Calculator MENU Grid (4×3) */
+.menu-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+  gap: 3px;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 5px;
+  padding: 1px 0;
+  flex: 1;
+}
+.menu-tile {
+  position: relative;
+  border: none;
+  border-right: 1.5px solid #1e293b;
+  border-bottom: 1.5px solid #1e293b;
+  background: transparent;
+  border-radius: 2px;
+  padding: 2px 14px 3px 3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111827;
+  min-height: 41px;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+.menu-tile:hover, .menu-tile.active {
+  background: #111827;
+  color: #e4ece1;
+}
+.menu-tile .mt-svg {
+  width: 34px;
+  height: 28px;
+  display: block;
+}
+.menu-tile .mt-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 15px;
+  background: #111827;
+  color: #e4ece1;
+  font-family: 'Segoe UI', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.menu-tile:hover .mt-badge, .menu-tile.active .mt-badge {
+  background: #e4ece1;
+  color: #111827;
+}
+.menu-caption {
+  font-size: 11px;
+  font-weight: 800;
+  color: #111827;
+  border-top: 1px solid rgba(15, 23, 42, 0.2);
+  padding-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Solver UI inside LCD */
+.solver-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.solver-title { font-weight: 800; font-size: 12px; color: #0f172a; }
+.solver-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
+.stab {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.28);
+  background: rgba(255, 255, 255, 0.55);
+  color: #0f172a;
+  cursor: pointer;
+}
+.stab.active { background: #1e293b; color: #ffffff; }
+.solver-grid { display: grid; gap: 4px; margin-bottom: 5px; }
+.solver-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.solver-input {
+  width: 54px;
+  padding: 3px 4px;
+  border: 1.5px solid #64748b;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.solver-input.active-cell, .solver-input:focus {
+  border-color: #2563eb;
+  background: #fef9c3;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28);
+}
+.solver-input.wide { width: 135px; text-align: left; }
+.solver-btn {
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: none;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.solver-btn:hover { background: #1d4ed8; }
+.solver-btn.sec { background: #475569; }
+.solver-out {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  border-radius: 6px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sout-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.sout-lbl { font-weight: 700; color: #334155; }
+.sout-val {
+  font-family: 'Cambria Math', Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.lcd-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.lcd-table th, .lcd-table td {
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  padding: 2px 5px;
+  text-align: right;
+  font-family: 'Cambria Math', 'Segoe UI', monospace;
+}
+.lcd-table th { background: rgba(15, 23, 42, 0.12); text-align: center; font-family: 'Segoe UI', sans-serif; }
+
+/* Real calculator Statistics spreadsheet table */
+.stat-table-wrap {
+  max-height: 112px;
+  overflow-y: auto;
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.55);
+  margin-bottom: 4px;
+}
+.stat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.stat-table th {
+  position: sticky;
+  top: 0;
+  background: #cbd5c9;
+  color: #0f172a;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.25);
+  border-right: 1px solid rgba(15, 23, 42, 0.16);
+  text-align: center;
+}
+.stat-table td {
+  padding: 2px 6px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+  border-right: 1px solid rgba(15, 23, 42, 0.14);
+  font-family: 'Cambria Math', 'Segoe UI', monospace;
+  font-weight: 700;
+  color: #0f172a;
+  height: 22px;
+}
+.stat-table td.stat-idx {
+  width: 30px;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.08);
+  color: #475569;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 10.5px;
+}
+.stat-table td.stat-cell {
+  text-align: right;
+  cursor: pointer;
+}
+.stat-table td.stat-cell.active {
+  background: #fef08a;
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+  color: #0f172a;
+}
+.stat-mini-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #1e293b;
+  background: rgba(15, 23, 42, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   ICONIC 580-STYLE UPPER CONTROL CLUSTER (Round Buttons + Diamond D-Pad + Row 1)
+   ========================================================================== */
+.top-cluster {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: auto auto;
+  gap: 6px 6px;
+  align-items: end;
+  margin-bottom: 7px;
+}
+
+/* Round silver buttons: SHIFT (col 1), ALPHA (col 2), MENU (col 5), ON (col 6) */
+.round-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.round-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.kbtn-round {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--key-round-border);
+  background: var(--key-round-bg);
+  box-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.35), inset 0 2px 2px rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+.kbtn-round:active, .kbtn-round.is-pressed {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0.4);
+}
+.kbtn-round.is-toggled-shift {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%) !important;
+  border-color: #92400e !important;
+}
+.kbtn-round.is-toggled-alpha {
+  background: linear-gradient(180deg, #f43f5e 0%, #dc2626 100%) !important;
+  border-color: #881337 !important;
+}
+
+/* Center Elliptical Diamond D-Pad spanning columns 3-4 and rows 1-2 */
+.dpad-wrap {
+  grid-column: 3 / 5;
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+}
+.dpad-diamond {
+  position: relative;
+  width: 110px;
+  height: 78px;
+  border-radius: 50% / 48%;
+  background: var(--dpad-outer);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+.dpad-seg {
+  position: absolute;
+  border: none;
+  background: var(--dpad-btn-bg);
+  color: var(--dpad-btn-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 900;
+  transition: filter 0.08s ease, transform 0.06s ease;
+}
+.dpad-seg:hover { filter: brightness(1.08); }
+.dpad-seg:active { filter: brightness(0.92); }
+.dpad-up {
+  top: 5px; left: 29px; width: 52px; height: 22px;
+  border-radius: 26px 26px 6px 6px;
+}
+.dpad-down {
+  bottom: 5px; left: 29px; width: 52px; height: 22px;
+  border-radius: 6px 6px 26px 26px;
+}
+.dpad-left {
+  top: 20px; left: 6px; width: 27px; height: 38px;
+  border-radius: 22px 5px 5px 22px;
+}
+.dpad-right {
+  top: 20px; right: 6px; width: 27px; height: 38px;
+  border-radius: 5px 22px 22px 5px;
+}
+.dpad-core {
+  position: absolute;
+  top: 26px; left: 37px; width: 36px; height: 26px;
+  border-radius: 50%;
+  background: var(--dpad-outer);
+  pointer-events: none;
+}
+
+/* ---- Scientific Keys (3 rows × 6 columns) & Num Keys (4 rows × 5 columns) ---- */
+.sci-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px 6px;
+  margin-bottom: 9px;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px 7px;
+}
+
+.key-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.key-legends {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  min-height: 12px;
+  padding: 0 1px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.key-legends.center { justify-content: center; }
+.lg-s { color: var(--legend-shift); }
+.lg-a { color: var(--legend-alpha); }
+.lg-b { color: var(--legend-base); }
+.lg-p { color: var(--legend-purple); }
+.lg-w { color: var(--legend-white); }
+.lg-box {
+  border-bottom: 1.5px solid var(--legend-base);
+  padding: 0 2px;
+}
+
+/* Base Scientific Black Key (-10% height) */
+.kbtn {
+  height: 31px;
+  border-radius: 7px;
+  border: 1.5px solid var(--key-sci-border);
+  background: var(--key-sci-bg);
+  color: var(--key-sci-text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  box-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+.kbtn:active, .kbtn.is-pressed {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 rgba(0, 0, 0, 0.5);
+}
+.kbtn.k-pill-top {
+  border-radius: 10px 10px 7px 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.kbtn.k-math {
+  font-family: 'Cambria Math', Georgia, serif;
+  font-size: 14px;
+}
+
+/* Explicit math keycap typography (immune to flexbox vertical-align flattening!) */
+.k-sup {
+  font-size: 0.68em;
+  line-height: 1;
+  position: relative;
+  top: -0.46em;
+  margin-left: 0.5px;
+  display: inline-block;
+}
+.k-sub {
+  font-size: 0.6em;
+  line-height: 1;
+  position: relative;
+  top: 0.34em;
+  margin-left: 0.5px;
+  display: inline-block;
+}
+.k-box-fill {
+  display: inline-block;
+  width: 0.54em;
+  height: 0.62em;
+  background: currentColor;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+.k-box-open {
+  display: inline-block;
+  width: 0.54em;
+  height: 0.62em;
+  border: 1.4px solid currentColor;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+.k-frac-cap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1;
+}
+.k-frac-bar {
+  width: 15px;
+  height: 1.5px;
+  background: currentColor;
+  display: block;
+}
+.k-sqrt-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.k-svg-cap {
+  display: block;
+  overflow: visible;
+}
+.key-legends sup {
+  font-size: 0.78em;
+  line-height: 0;
+  position: relative;
+  top: -0.35em;
+}
+.key-legends sub {
+  font-size: 0.75em;
+  line-height: 0;
+  position: relative;
+  top: 0.25em;
+}
+
+/* Big Crisp White Number & Operator Keys (-10% height) */
+.kbtn.k-num, .kbtn.k-op {
+  height: 41px;
+  border-radius: 8px;
+  background: var(--key-num-bg);
+  color: var(--key-num-text);
+  border: 1.5px solid var(--key-num-border);
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.kbtn.k-op { font-size: 21px; font-weight: 700; }
+.kbtn.k-num-sm { font-size: 14.5px; font-weight: 800; }
+
+/* Iconic Bright Blue DEL & AC Keys (-10% height) */
+.kbtn.k-blue {
+  height: 41px;
+  border-radius: 8px;
+  background: var(--key-blue-bg);
+  color: var(--key-blue-text);
+  border: 1.5px solid var(--key-blue-border);
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(23, 37, 84, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* High contrast classroom key highlight */
+.kbtn.hi-last, .kbtn-round.hi-last, .dpad-seg.hi-last {
+  background: linear-gradient(180deg, #facc15 0%, #eab308 100%) !important;
+  color: #0f172a !important;
+  border-color: #a16207 !important;
+  box-shadow: 0 0 0 2.5px rgba(250, 204, 21, 0.65) !important;
+}
+
+/* Footer inside shell */
+.shell-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding: 0 2px;
+  font-size: 10px;
+  color: var(--subtitle-color);
+}
+.offline-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+.offline-dot::before {
+  content: '';
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+/* ---- Toast & Modals ---- */
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #0f172a;
+  color: #ffffff;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 200;
+  max-width: 92vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 100;
+}
+.modal-backdrop.hidden { display: none; }
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  max-height: 86vh;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.modal-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; color: #0f172a; }
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+.modal-close:hover { background: #e2e8f0; }
+
+.modal-body {
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.util-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.util-card {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 11px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.util-card:hover { background: #eff6ff; border-color: #93c5fd; }
+.util-card strong { font-size: 13px; color: #0f172a; }
+.util-card span { font-size: 11px; color: #64748b; }
+
+.set-group { display: flex; flex-direction: column; gap: 6px; padding-bottom: 9px; border-bottom: 1px solid #f1f5f9; }
+.set-group:last-child { border-bottom: none; padding-bottom: 0; }
+.set-label { font-size: 13px; font-weight: 700; color: #0f172a; }
+.set-desc { font-size: 11.5px; color: #64748b; }
+.pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.opt-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.opt-pill.active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+.swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+}
+.swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid #cbd5e1;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.swatch-item:hover .swatch { transform: scale(1.08); }
+.swatch.active { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28); }
+
+/* Copyright / About Notice Card */
+.copyright-card {
+  background: #fbe3d2;
+  border-radius: 20px;
+  padding: 18px 22px;
+  color: #1d32e8;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.65;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.copyright-card a {
+  color: #3b7a8c;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.copyright-card a:hover {
+  color: #1d4ed8;
+}
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.switch { position: relative; width: 42px; height: 23px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; cursor: pointer; transition: background 0.16s ease;
+}
+.slider::before {
+  content: ''; position: absolute; width: 17px; height: 17px; left: 3px; top: 3px; border-radius: 50%; background: #ffffff; transition: transform 0.16s ease;
+}
+.switch input:checked + .slider { background: #2563eb; }
+.switch input:checked + .slider::before { transform: translateX(19px); }
+
+.search-box { width: 100%; padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; }
+.search-box:focus { border-color: #2563eb; }
+
+.info-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.info-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.info-card-head strong { font-size: 13px; color: #0f172a; }
+.lvl-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #dbeafe; color: #1e40af; }
+.formula-pre {
+  margin: 0;
+  font-family: 'Cambria Math', 'Segoe UI', monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 7px 9px;
+  color: #0f172a;
+}
+.guide-keys { display: flex; flex-wrap: wrap; gap: 4px; }
+.guide-tip { font-size: 12px; color: #475569; line-height: 1.4; }
+.demo-btn {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo-btn:hover { background: #1d4ed8; }
+
+.hist-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 11px;
+  background: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.hist-item:hover { background: #eff6ff; border-color: #93c5fd; }
+
+.kbd-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.kbd-table th, .kbd-table td { border-bottom: 1px solid #e2e8f0; padding: 5px 7px; text-align: left; }
+.kbd-table kbd {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.prompt-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.prompt-field label { font-weight: 700; font-size: 13.5px; }
+.prompt-field input {
+  flex: 1; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14.5px; font-weight: 600;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.btn-primary {
+  padding: 8px 15px; border-radius: 9px; border: none; background: #2563eb; color: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.btn-secondary {
+  padding: 8px 13px; border-radius: 9px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+
+/* ---- Mobile Optimization (fixed proportions, auto-fitted by JS to never overflow screen) ---- */
+@media (max-width: 440px) {
+  .app-root { padding: 2px 2px; }
+  .calc-shell { border-radius: 20px; padding: 9px 11px 11px; }
+  .lcd-bezel { padding: 8px 9px 10px; }
+  .lcd-screen { height: 196px; min-height: 196px; max-height: 196px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-root">
+    <!-- Optional Keylog Dock -->
+    <section id="keylog-dock" class="keylog-dock hidden" aria-label="Nhật ký phím bấm">
+      <div class="keylog-header">
+        <div class="keylog-title">
+          <span>Keylog</span>
+          <span id="keylog-count" class="keylog-count">0 phím</span>
+        </div>
+        <div class="keylog-head-btns">
+          <button id="btn-kl-collapse" class="icon-sm-btn" title="Thu gọn / Mở rộng">▲</button>
+          <button id="btn-kl-close" class="icon-sm-btn" title="Đóng Keylog">✕</button>
+        </div>
+      </div>
+      <div id="keylog-body" class="keylog-body">
+        <span class="keylog-empty">Các phím bạn bấm sẽ hiện tại đây để dễ ôn tập hoặc chép vào vở…</span>
+      </div>
+      <div class="keylog-actions">
+        <button id="btn-kl-copy" class="kl-btn primary">Sao chép chuỗi phím</button>
+        <button id="btn-kl-undo" class="kl-btn icon-only" title="Xóa phím cuối">⌫</button>
+        <button id="btn-kl-clear" class="kl-btn icon-only" title="Xóa hết">🗑</button>
+      </div>
+    </section>
+
+    <!-- Main Calculator Body -->
+    <div id="calc-stage" class="calc-stage">
+      <main id="calc-shell" class="calc-shell" data-theme="charcoal" data-model="580x">
+        <!-- Slim Header (Original MYCALC Branding + Quick Tools) -->
+        <header class="calc-header">
+          <button id="btn-brand-about" class="brand-inline" title="Thông tin bản quyền MYCALC">
+            <span class="brand-name">MYCALC<sup>®</sup></span>
+            <span id="model-title" class="model-name">580X EDU</span>
+          </button>
+          <div class="header-tools">
+            <button id="btn-open-formulas" class="hdr-pill" title="Sổ tay Công thức Toán-Lý-Hóa">CT</button>
+            <button id="btn-open-guides" class="hdr-pill" title="Hướng dẫn bấm máy học sinh">?</button>
+            <button id="btn-open-models" class="hdr-pill" title="Đổi kiểu máy & màu vỏ">⊞</button>
+            <button id="btn-open-utils" class="hdr-pill" title="Tiện ích & Cài đặt">i</button>
+          </div>
+        </header>
+
+        <!-- Wide Black Bezel LCD -->
+        <section class="lcd-bezel">
+          <div id="lcd-screen" class="lcd-screen">
+            <div class="lcd-status">
+              <div class="status-flags">
+                <span id="flag-shift" class="sflag active-shift hidden">S</span>
+                <span id="flag-alpha" class="sflag active-alpha hidden">A</span>
+                <span id="flag-sto" class="sflag active-sto hidden">STO</span>
+                <span id="flag-mem" class="sflag active-pill hidden">M</span>
+                <span class="sflag active-pill">Math</span>
+                <span id="flag-angle" class="sflag active-pill" title="Nhấn để đổi DEG / RAD / GRAD" style="cursor:pointer;">D</span>
+              </div>
+              <div class="status-right">
+                <span id="lcd-mode-name">1: Tính thường</span>
+              </div>
+            </div>
+
+            <!-- Natural Display View (Mode 1 & Mode 2) -->
+            <div id="lcd-main" class="lcd-main">
+              <div id="lcd-expr-wrap" class="lcd-expr-wrap">
+                <div id="lcd-expr" class="lcd-expr"></div>
+              </div>
+              <div id="lcd-result" class="lcd-result"></div>
+            </div>
+
+            <!-- Interactive Mode Menu & Solvers View -->
+            <div id="lcd-panel" class="lcd-panel hidden"></div>
+          </div>
+        </section>
+
+        <!-- Upper Cluster: SHIFT / ALPHA + Diamond D-Pad + MENU/SETUP / ON + Flanking OPTN / CALC / ∫ / x -->
+        <section class="top-cluster" aria-label="Điều khiển chính">
+          <!-- Row 1 Cols 1-2: Round SHIFT & ALPHA -->
+          <div class="round-cell">
+            <span class="round-lbl lg-s">SHIFT</span>
+            <button class="kbtn-round" data-key="SHIFT" data-cap="SHIFT" aria-label="SHIFT"></button>
+          </div>
+          <div class="round-cell">
+            <span class="round-lbl lg-a">ALPHA</span>
+            <button class="kbtn-round" data-key="ALPHA" data-cap="ALPHA" aria-label="ALPHA"></button>
+          </div>
+
+          <!-- Center Diamond D-Pad (Cols 3-4, Rows 1-2) -->
+          <div class="dpad-wrap">
+            <div class="dpad-diamond" aria-label="Phím điều hướng">
+              <button class="dpad-seg dpad-up" data-key="UP" data-cap="▲" title="Lên / Lịch sử">▲</button>
+              <button class="dpad-seg dpad-down" data-key="DOWN" data-cap="▼" title="Xuống / Lịch sử">▼</button>
+              <button class="dpad-seg dpad-left" data-key="LEFT" data-cap="◀" title="Trái">◀</button>
+              <button class="dpad-seg dpad-right" data-key="RIGHT" data-cap="▶" title="Phải">▶</button>
+              <div class="dpad-core"></div>
+            </div>
+          </div>
+
+          <!-- Row 1 Cols 5-6: Round MENU/SETUP & ON -->
+          <div class="round-cell">
+            <span class="round-lbl"><span class="lg-w">MENU</span> <span class="lg-s">SETUP</span></span>
+            <button class="kbtn-round" data-key="MENU" data-cap="MENU" aria-label="MENU SETUP"></button>
+          </div>
+          <div class="round-cell">
+            <span class="round-lbl lg-w">ON</span>
+            <button class="kbtn-round" data-key="ON" data-cap="ON" aria-label="ON"></button>
+          </div>
+
+          <!-- Row 2 Cols 1-2: OPTN & CALC -->
+          <div class="key-cell">
+            <div class="key-legends"></div>
+            <button class="kbtn k-pill-top" data-key="OPTN" data-cap="OPTN">OPTN</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">SOLVE</span><span class="lg-a">=</span></div>
+            <button class="kbtn k-pill-top" data-key="CALC" data-cap="CALC">CALC</button>
+          </div>
+
+          <!-- Row 2 Cols 5-6: ∫ & x -->
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">d/dx</span><span class="lg-a">:</span></div>
+            <button class="kbtn k-pill-top k-math" data-key="INTEG" data-cap="∫" aria-label="Tích phân">
+              <svg class="k-svg-cap" width="24" height="19" viewBox="0 0 24 19" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M7.5 16.5C5.8 16.5 5.6 14.5 6.4 9.5C7.2 4.5 7.4 2.5 9.2 2.5" stroke-width="1.8" stroke-linecap="round"/>
+                <rect x="10.2" y="1.5" width="4" height="4.2" stroke-width="1.1"/>
+                <rect x="8.8" y="13.2" width="4" height="4.2" stroke-width="1.1"/>
+                <rect x="15.2" y="6.8" width="6.2" height="5.6" fill="currentColor" stroke="none" rx="0.6"/>
+              </svg>
+            </button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">Σ■</span><span class="lg-a">Π■</span></div>
+            <button class="kbtn k-pill-top k-math" data-key="VAR_X" data-cap="x"><i>x</i></button>
+          </div>
+        </section>
+
+        <!-- Scientific Keys (3 full rows × 6 columns matching reference layout) -->
+        <section class="sci-grid" aria-label="Phím chức năng khoa học">
+          <!-- Row A -->
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">a b/c</span><span class="lg-a">÷R</span></div>
+            <button class="kbtn k-math" data-key="FRAC" data-cap="■/□" aria-label="Phân số">
+              <span class="k-frac-cap">
+                <span class="k-box-fill" style="width:7px;height:6px;"></span>
+                <span class="k-frac-bar"></span>
+                <span class="k-box-open" style="width:7px;height:6px;"></span>
+              </span>
+            </button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s"><sup>3</sup>√■</span><span class="lg-a"><sup>■</sup>√</span></div>
+            <button class="kbtn k-math" data-key="SQRT" data-cap="√■" aria-label="Căn bậc hai">
+              <svg class="k-svg-cap" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                <path d="M1.5 9.5L4 8.5L6.8 14.5L11.2 2.2H20.5" stroke-linecap="round"/>
+                <rect x="12.2" y="5.5" width="6.5" height="7" fill="currentColor" stroke="none" rx="0.6"/>
+              </svg>
+            </button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">x<sup>3</sup></span><span class="lg-b">DEC</span></div>
+            <button class="kbtn k-math" data-key="SQ" data-cap="x²"><i>x</i><span class="k-sup">2</span></button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s"><sup>■</sup>√□</span><span class="lg-b">HEX</span></div>
+            <button class="kbtn k-math" data-key="POW" data-cap="x^■"><i>x</i><span class="k-sup"><span class="k-box-fill" style="width:6px;height:7px;"></span></span></button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">10<sup>■</sup></span><span class="lg-b">BIN</span></div>
+            <button class="kbtn k-math" data-key="LOGBASE" data-cap="log■" aria-label="Logarit cơ số a">log<span class="k-sub"><span class="k-box-fill" style="width:5.5px;height:6px;"></span></span><span class="k-box-open" style="width:6.5px;height:7.5px;margin-left:1.5px;"></span></button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">e<sup>■</sup></span><span class="lg-b">OCT</span></div>
+            <button class="kbtn" data-key="LN" data-cap="ln">ln</button>
+          </div>
+
+          <!-- Row B -->
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">log</span><span class="lg-a lg-box">A</span></div>
+            <button class="kbtn" data-key="NEG" data-cap="(−)">(−)</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">FACT</span><span class="lg-a lg-box">B</span></div>
+            <button class="kbtn" data-key="DMS" data-cap="°′″">°′″</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">x!</span><span class="lg-a lg-box">C</span></div>
+            <button class="kbtn k-math" data-key="INV" data-cap="x⁻¹"><i>x</i><span class="k-sup">−1</span></button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">sin⁻¹</span><span class="lg-a lg-box">D</span></div>
+            <button class="kbtn" data-key="SIN" data-cap="sin">sin</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">cos⁻¹</span><span class="lg-a lg-box">E</span></div>
+            <button class="kbtn" data-key="COS" data-cap="cos">cos</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">tan⁻¹</span><span class="lg-a lg-box">F</span></div>
+            <button class="kbtn" data-key="TAN" data-cap="tan">tan</button>
+          </div>
+
+          <!-- Row C -->
+          <div class="key-cell">
+            <div class="key-legends center"><span class="lg-s">RECALL</span></div>
+            <button class="kbtn" data-key="STO" data-cap="STO">STO</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-p">∠</span><span class="lg-s">←</span><span class="lg-p"><i>i</i></span></div>
+            <button class="kbtn" data-key="ENG" data-cap="ENG">ENG</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">Abs</span><span class="lg-a"><i>x</i></span></div>
+            <button class="kbtn" data-key="LPAREN" data-cap="(">(</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">,</span><span class="lg-a"><i>y</i></span></div>
+            <button class="kbtn" data-key="RPAREN" data-cap=")">)</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">a b/c</span><span class="lg-a"><i>z</i></span></div>
+            <button class="kbtn" data-key="SD" data-cap="S⇔D">S⇔D</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">M−</span><span class="lg-a">M</span></div>
+            <button class="kbtn" data-key="MPLUS" data-cap="M+">M+</button>
+          </div>
+        </section>
+
+        <!-- Main White Number Pad + Bright Blue DEL & AC (4 rows × 5 columns) -->
+        <section class="num-grid" aria-label="Bàn phím số và phép tính">
+          <!-- Row 1 -->
+          <div class="key-cell">
+            <div class="key-legends center"><span class="lg-s">CONST</span></div>
+            <button class="kbtn k-num" data-key="7" data-cap="7">7</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends center"><span class="lg-s">CONV</span></div>
+            <button class="kbtn k-num" data-key="8" data-cap="8">8</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends center"><span class="lg-s">RESET</span></div>
+            <button class="kbtn k-num" data-key="9" data-cap="9">9</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">INS</span><span class="lg-a">UNDO</span></div>
+            <button class="kbtn k-blue" data-key="DEL" data-cap="DEL">DEL</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends center"><span class="lg-s">OFF</span></div>
+            <button class="kbtn k-blue" data-key="AC" data-cap="AC">AC</button>
+          </div>
+
+          <!-- Row 2 -->
+          <div class="key-cell">
+            <div class="key-legends"></div>
+            <button class="kbtn k-num" data-key="4" data-cap="4">4</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"></div>
+            <button class="kbtn k-num" data-key="5" data-cap="5">5</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"></div>
+            <button class="kbtn k-num" data-key="6" data-cap="6">6</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">nPr</span><span class="lg-a">GCD</span></div>
+            <button class="kbtn k-op" data-key="MUL" data-cap="×">×</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">nCr</span><span class="lg-a">LCM</span></div>
+            <button class="kbtn k-op" data-key="DIV" data-cap="÷">÷</button>
+          </div>
+
+          <!-- Row 3 -->
+          <div class="key-cell">
+            <div class="key-legends"></div>
+            <button class="kbtn k-num" data-key="1" data-cap="1">1</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"></div>
+            <button class="kbtn k-num" data-key="2" data-cap="2">2</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"></div>
+            <button class="kbtn k-num" data-key="3" data-cap="3">3</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">Pol</span><span class="lg-a">Int</span></div>
+            <button class="kbtn k-op" data-key="ADD" data-cap="+">+</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">Rec</span><span class="lg-a">Intg</span></div>
+            <button class="kbtn k-op" data-key="SUB" data-cap="−">−</button>
+          </div>
+
+          <!-- Row 4 -->
+          <div class="key-cell">
+            <div class="key-legends center"><span class="lg-s">Rnd</span></div>
+            <button class="kbtn k-num" data-key="0" data-cap="0">0</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">Ran#</span><span class="lg-a">RanInt</span></div>
+            <button class="kbtn k-num" data-key="DOT" data-cap=".">•</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">π</span><span class="lg-a"><i>e</i></span></div>
+            <button class="kbtn k-num k-num-sm k-math" data-key="EXP10" data-cap="×10ˣ">×10<span class="k-sup"><i>x</i></span></button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends"><span class="lg-s">%</span><span class="lg-a">PreAns</span></div>
+            <button class="kbtn k-num k-num-sm" data-key="ANS" data-cap="Ans">Ans</button>
+          </div>
+          <div class="key-cell">
+            <div class="key-legends center"><span class="lg-s">≈</span></div>
+            <button class="kbtn k-op" data-key="EQ" data-cap="=">=</button>
+          </div>
+        </section>
+
+        <footer class="shell-footer-bar">
+          <span class="offline-dot" id="offline-status">Rust Native · Sẵn sàng</span>
+          <span id="zoom-indicator">Freeware · MYCALC EDU · Rust v1.3.1</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Universal Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Tiện ích</h2>
+        <button id="modal-close" class="modal-close" aria-label="Đóng">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+    <script>
+/**
+ * MYCALC Natural Display Expression Tree (Editable Math AST)
+ * Allows textbook-style math input (fractions, roots, powers, log_a(b),
+ * integrals, derivatives, summations, |x|) with full arrow-key & touch cursor navigation.
+ */
+(function (global) {
+  'use strict';
+
+  let seqIdCounter = 1;
+
+  function createSeq(parent = null, slot = null) {
+    return {
+      id: 's' + (seqIdCounter++),
+      type: 'seq',
+      items: [],
+      parent,
+      slot
+    };
+  }
+
+  function createEditor() {
+    const root = createSeq(null, null);
+    return {
+      root,
+      cursor: { seq: root, index: 0 }
+    };
+  }
+
+  function cloneSeq(seq, parent = null, slot = null) {
+    const copy = createSeq(parent, slot);
+    for (const item of seq.items) {
+      if (item.type === 'char' || item.type === 'func' || item.type === 'const' || item.type === 'var' || item.type === 'op' || item.type === 'postfix') {
+        copy.items.push(Object.assign({}, item));
+      } else if (item.type === 'frac') {
+        const n = { type: 'frac' };
+        n.num = cloneSeq(item.num, n, 'num');
+        n.den = cloneSeq(item.den, n, 'den');
+        copy.items.push(n);
+      } else if (item.type === 'sqrt') {
+        const n = { type: 'sqrt' };
+        n.body = cloneSeq(item.body, n, 'body');
+        copy.items.push(n);
+      } else if (item.type === 'nroot') {
+        const n = { type: 'nroot' };
+        n.index = cloneSeq(item.index, n, 'index');
+        n.body = cloneSeq(item.body, n, 'body');
+        copy.items.push(n);
+      } else if (item.type === 'sup') {
+        const n = { type: 'sup' };
+        n.exp = cloneSeq(item.exp, n, 'exp');
+        copy.items.push(n);
+      } else if (item.type === 'logbase') {
+        const n = { type: 'logbase' };
+        n.base = cloneSeq(item.base, n, 'base');
+        n.arg = cloneSeq(item.arg, n, 'arg');
+        copy.items.push(n);
+      } else if (item.type === 'abs') {
+        const n = { type: 'abs' };
+        n.body = cloneSeq(item.body, n, 'body');
+        copy.items.push(n);
+      } else if (item.type === 'deriv') {
+        const n = { type: 'deriv' };
+        n.expr = cloneSeq(item.expr, n, 'expr');
+        n.at = cloneSeq(item.at, n, 'at');
+        copy.items.push(n);
+      } else if (item.type === 'integ') {
+        const n = { type: 'integ' };
+        n.expr = cloneSeq(item.expr, n, 'expr');
+        n.low = cloneSeq(item.low, n, 'low');
+        n.high = cloneSeq(item.high, n, 'high');
+        copy.items.push(n);
+      } else if (item.type === 'sum') {
+        const n = { type: 'sum' };
+        n.expr = cloneSeq(item.expr, n, 'expr');
+        n.low = cloneSeq(item.low, n, 'low');
+        n.high = cloneSeq(item.high, n, 'high');
+        copy.items.push(n);
+      }
+    }
+    return copy;
+  }
+
+  function isEmpty(editor) {
+    return editor.root.items.length === 0;
+  }
+
+  function clear(editor) {
+    editor.root = createSeq(null, null);
+    editor.cursor = { seq: editor.root, index: 0 };
+  }
+
+  function insertItem(editor, item) {
+    const { seq, index } = editor.cursor;
+    seq.items.splice(index, 0, item);
+    editor.cursor.index = index + 1;
+  }
+
+  function insertChar(editor, text, kind = 'char') {
+    insertItem(editor, { type: kind, value: text });
+  }
+
+  function insertFunc(editor, name, label) {
+    insertItem(editor, { type: 'func', value: name, label: label || `${name}(` });
+  }
+
+  // Pull preceding simple term (digits/var/const) into numerator when pressing fraction key
+  function pullPrecedingTerm(seq, index) {
+    if (index === 0) return [];
+    const pulled = [];
+    let i = index - 1;
+    const last = seq.items[i];
+    if (last.type === 'char' && /[0-9.]/.test(last.value)) {
+      while (i >= 0 && seq.items[i].type === 'char' && /[0-9.]/.test(seq.items[i].value)) {
+        pulled.unshift(seq.items[i]);
+        i--;
+      }
+      seq.items.splice(i + 1, pulled.length);
+      return pulled;
+    }
+    if (last.type === 'var' || last.type === 'const' || last.type === 'sqrt') {
+      pulled.push(seq.items.splice(i, 1)[0]);
+      return pulled;
+    }
+    return [];
+  }
+
+  function insertFrac(editor) {
+    const { seq, index } = editor.cursor;
+    const pulled = pullPrecedingTerm(seq, index);
+    const newIndex = index - pulled.length;
+    const node = { type: 'frac' };
+    node.num = createSeq(node, 'num');
+    node.den = createSeq(node, 'den');
+    for (const item of pulled) {
+      if (item.parent) item.parent = node.num;
+      node.num.items.push(item);
+    }
+    seq.items.splice(newIndex, 0, node);
+    if (pulled.length > 0) {
+      editor.cursor = { seq: node.den, index: 0 };
+    } else {
+      editor.cursor = { seq: node.num, index: 0 };
+    }
+  }
+
+  function insertSqrt(editor) {
+    const node = { type: 'sqrt' };
+    node.body = createSeq(node, 'body');
+    insertItem(editor, node);
+    editor.cursor = { seq: node.body, index: 0 };
+  }
+
+  function insertNRoot(editor, presetIndex = null) {
+    const node = { type: 'nroot' };
+    node.index = createSeq(node, 'index');
+    node.body = createSeq(node, 'body');
+    if (presetIndex) {
+      for (const ch of String(presetIndex)) {
+        node.index.items.push({ type: 'char', value: ch });
+      }
+    }
+    insertItem(editor, node);
+    editor.cursor = { seq: presetIndex ? node.body : node.index, index: 0 };
+  }
+
+  function insertSup(editor, presetExp = null) {
+    const node = { type: 'sup' };
+    node.exp = createSeq(node, 'exp');
+    if (presetExp) {
+      for (const ch of String(presetExp)) {
+        node.exp.items.push({ type: ch === '-' ? 'op' : 'char', value: ch });
+      }
+    }
+    insertItem(editor, node);
+    if (!presetExp) {
+      editor.cursor = { seq: node.exp, index: 0 };
+    }
+  }
+
+  function insertLogBase(editor) {
+    const node = { type: 'logbase' };
+    node.base = createSeq(node, 'base');
+    node.arg = createSeq(node, 'arg');
+    insertItem(editor, node);
+    editor.cursor = { seq: node.base, index: 0 };
+  }
+
+  function insertAbs(editor) {
+    const node = { type: 'abs' };
+    node.body = createSeq(node, 'body');
+    insertItem(editor, node);
+    editor.cursor = { seq: node.body, index: 0 };
+  }
+
+  function insertDeriv(editor) {
+    const node = { type: 'deriv' };
+    node.expr = createSeq(node, 'expr');
+    node.at = createSeq(node, 'at');
+    insertItem(editor, node);
+    editor.cursor = { seq: node.expr, index: 0 };
+  }
+
+  function insertInteg(editor) {
+    const node = { type: 'integ' };
+    node.expr = createSeq(node, 'expr');
+    node.low = createSeq(node, 'low');
+    node.high = createSeq(node, 'high');
+    insertItem(editor, node);
+    editor.cursor = { seq: node.expr, index: 0 };
+  }
+
+  function insertSum(editor) {
+    const node = { type: 'sum' };
+    node.expr = createSeq(node, 'expr');
+    node.low = createSeq(node, 'low');
+    node.high = createSeq(node, 'high');
+    insertItem(editor, node);
+    editor.cursor = { seq: node.expr, index: 0 };
+  }
+
+  // ---------- Structured Child Order Helpers ----------
+  function getNodeSlots(node) {
+    switch (node.type) {
+      case 'frac': return [node.num, node.den];
+      case 'sqrt': return [node.body];
+      case 'nroot': return [node.index, node.body];
+      case 'sup': return [node.exp];
+      case 'logbase': return [node.base, node.arg];
+      case 'abs': return [node.body];
+      case 'deriv': return [node.expr, node.at];
+      case 'integ': return [node.expr, node.low, node.high];
+      case 'sum': return [node.expr, node.low, node.high];
+      default: return null;
+    }
+  }
+
+  function findParentSeq(root, targetNode) {
+    function walk(seq) {
+      const idx = seq.items.indexOf(targetNode);
+      if (idx !== -1) return { seq, index: idx };
+      for (const item of seq.items) {
+        const slots = getNodeSlots(item);
+        if (slots) {
+          for (const child of slots) {
+            const found = walk(child);
+            if (found) return found;
+          }
+        }
+      }
+      return null;
+    }
+    return walk(root);
+  }
+
+  function findSeqById(root, id) {
+    if (root.id === id) return root;
+    for (const item of root.items) {
+      const slots = getNodeSlots(item);
+      if (slots) {
+        for (const child of slots) {
+          const found = findSeqById(child, id);
+          if (found) return found;
+        }
+      }
+    }
+    return null;
+  }
+
+  // ---------- Cursor Navigation ----------
+  function moveLeft(editor) {
+    const { seq, index } = editor.cursor;
+    if (index > 0) {
+      const prev = seq.items[index - 1];
+      const slots = getNodeSlots(prev);
+      if (slots) {
+        const lastSlot = slots[slots.length - 1];
+        editor.cursor = { seq: lastSlot, index: lastSlot.items.length };
+      } else {
+        editor.cursor.index = index - 1;
+      }
+      return true;
+    }
+    if (seq.parent) {
+      const slots = getNodeSlots(seq.parent);
+      const slotIdx = slots.indexOf(seq);
+      if (slotIdx > 0) {
+        const prevSlot = slots[slotIdx - 1];
+        editor.cursor = { seq: prevSlot, index: prevSlot.items.length };
+        return true;
+      }
+      const loc = findParentSeq(editor.root, seq.parent);
+      if (loc) {
+        editor.cursor = { seq: loc.seq, index: loc.index };
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function moveRight(editor) {
+    const { seq, index } = editor.cursor;
+    if (index < seq.items.length) {
+      const next = seq.items[index];
+      const slots = getNodeSlots(next);
+      if (slots) {
+        editor.cursor = { seq: slots[0], index: 0 };
+      } else {
+        editor.cursor.index = index + 1;
+      }
+      return true;
+    }
+    if (seq.parent) {
+      const slots = getNodeSlots(seq.parent);
+      const slotIdx = slots.indexOf(seq);
+      if (slotIdx < slots.length - 1) {
+        const nextSlot = slots[slotIdx + 1];
+        editor.cursor = { seq: nextSlot, index: 0 };
+        return true;
+      }
+      const loc = findParentSeq(editor.root, seq.parent);
+      if (loc) {
+        editor.cursor = { seq: loc.seq, index: loc.index + 1 };
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function moveUp(editor) {
+    let curSeq = editor.cursor.seq;
+    while (curSeq && curSeq.parent) {
+      const p = curSeq.parent;
+      if (p.type === 'frac' && curSeq === p.den) {
+        editor.cursor = { seq: p.num, index: Math.min(editor.cursor.index, p.num.items.length) };
+        return true;
+      }
+      if ((p.type === 'integ' || p.type === 'sum') && curSeq === p.low) {
+        editor.cursor = { seq: p.high, index: p.high.items.length };
+        return true;
+      }
+      if (p.type === 'nroot' && curSeq === p.body) {
+        editor.cursor = { seq: p.index, index: p.index.items.length };
+        return true;
+      }
+      const loc = findParentSeq(editor.root, p);
+      curSeq = loc ? loc.seq : null;
+    }
+    return false;
+  }
+
+  function moveDown(editor) {
+    let curSeq = editor.cursor.seq;
+    while (curSeq && curSeq.parent) {
+      const p = curSeq.parent;
+      if (p.type === 'frac' && curSeq === p.num) {
+        editor.cursor = { seq: p.den, index: Math.min(editor.cursor.index, p.den.items.length) };
+        return true;
+      }
+      if ((p.type === 'integ' || p.type === 'sum') && curSeq === p.high) {
+        editor.cursor = { seq: p.low, index: p.low.items.length };
+        return true;
+      }
+      if (p.type === 'nroot' && curSeq === p.index) {
+        editor.cursor = { seq: p.body, index: 0 };
+        return true;
+      }
+      const loc = findParentSeq(editor.root, p);
+      curSeq = loc ? loc.seq : null;
+    }
+    return false;
+  }
+
+  function backspace(editor) {
+    const { seq, index } = editor.cursor;
+    if (index > 0) {
+      const prev = seq.items[index - 1];
+      const slots = getNodeSlots(prev);
+      if (slots) {
+        const allEmpty = slots.every((s) => s.items.length === 0);
+        if (allEmpty) {
+          seq.items.splice(index - 1, 1);
+          editor.cursor.index = index - 1;
+        } else {
+          // Move inside last non-empty slot to delete from its end
+          const lastSlot = slots[slots.length - 1];
+          editor.cursor = { seq: lastSlot, index: lastSlot.items.length };
+          if (lastSlot.items.length > 0) backspace(editor);
+        }
+      } else {
+        seq.items.splice(index - 1, 1);
+        editor.cursor.index = index - 1;
+      }
+      return;
+    }
+    // Cursor at start of a structured slot: if all slots empty, remove parent node
+    if (seq.parent) {
+      const slots = getNodeSlots(seq.parent);
+      const loc = findParentSeq(editor.root, seq.parent);
+      if (loc) {
+        if (slots.every((s) => s.items.length === 0)) {
+          loc.seq.items.splice(loc.index, 1);
+          editor.cursor = { seq: loc.seq, index: loc.index };
+        } else if (seq.parent.type === 'frac' && seq === seq.parent.num && seq.parent.den.items.length === 0) {
+          // Unwrap numerator into parent
+          const items = seq.parent.num.items;
+          loc.seq.items.splice(loc.index, 1, ...items);
+          editor.cursor = { seq: loc.seq, index: loc.index + items.length };
+        } else {
+          moveLeft(editor);
+        }
+      }
+    }
+  }
+
+  function setCursorById(editor, seqId, index) {
+    const seq = findSeqById(editor.root, seqId);
+    if (seq) {
+      editor.cursor = {
+        seq,
+        index: Math.max(0, Math.min(index, seq.items.length))
+      };
+      return true;
+    }
+    return false;
+  }
+
+  // ---------- Tokenizer (Tree -> MathCore Tokens) ----------
+  function toEvalTokens(seq) {
+    const tokens = [];
+    let numBuf = '';
+
+    function flushNum() {
+      if (numBuf.length > 0) {
+        tokens.push({ type: 'number', value: numBuf });
+        numBuf = '';
+      }
+    }
+
+    for (let i = 0; i < seq.items.length; i++) {
+      const item = seq.items[i];
+      if (item.type === 'char' && /[0-9.]/.test(item.value)) {
+        numBuf += item.value;
+        continue;
+      }
+      flushNum();
+
+      if (item.type === 'char') {
+        if (item.value === '(') tokens.push({ type: 'lparen', value: '(' });
+        else if (item.value === ')') tokens.push({ type: 'rparen', value: ')' });
+        else if (item.value === ',') tokens.push({ type: 'comma', value: ',' });
+        else if (item.value === '=') tokens.push({ type: 'op', value: '=' });
+        else if (item.value === '×10') {
+          // Scientific notation marker handled via *10^
+          tokens.push({ type: 'op', value: '*' });
+          tokens.push({ type: 'number', value: '10' });
+          tokens.push({ type: 'op', value: '^' });
+        }
+      } else if (item.type === 'op') {
+        tokens.push({ type: 'op', value: item.value });
+      } else if (item.type === 'postfix') {
+        tokens.push({ type: 'postfix', value: item.value });
+      } else if (item.type === 'const') {
+        tokens.push({ type: 'const', value: item.value });
+      } else if (item.type === 'var') {
+        tokens.push({ type: 'var', value: item.value });
+      } else if (item.type === 'func') {
+        tokens.push({ type: 'func', value: item.value });
+      } else if (item.type === 'frac') {
+        tokens.push({
+          type: 'fracNode',
+          numTokens: toEvalTokens(item.num),
+          denTokens: toEvalTokens(item.den)
+        });
+      } else if (item.type === 'sqrt') {
+        tokens.push({ type: 'sqrtNode', bodyTokens: toEvalTokens(item.body) });
+      } else if (item.type === 'nroot') {
+        tokens.push({
+          type: 'nrootNode',
+          indexTokens: toEvalTokens(item.index),
+          bodyTokens: toEvalTokens(item.body)
+        });
+      } else if (item.type === 'sup') {
+        tokens.push({ type: 'supNode', expTokens: toEvalTokens(item.exp) });
+      } else if (item.type === 'logbase') {
+        tokens.push({
+          type: 'logbaseNode',
+          baseTokens: toEvalTokens(item.base),
+          argTokens: toEvalTokens(item.arg)
+        });
+      } else if (item.type === 'abs') {
+        tokens.push({ type: 'absNode', bodyTokens: toEvalTokens(item.body) });
+      } else if (item.type === 'deriv') {
+        tokens.push({
+          type: 'derivNode',
+          exprTokens: toEvalTokens(item.expr),
+          atTokens: toEvalTokens(item.at)
+        });
+      } else if (item.type === 'integ') {
+        tokens.push({
+          type: 'integNode',
+          exprTokens: toEvalTokens(item.expr),
+          lowTokens: toEvalTokens(item.low),
+          highTokens: toEvalTokens(item.high)
+        });
+      } else if (item.type === 'sum') {
+        tokens.push({
+          type: 'sumNode',
+          exprTokens: toEvalTokens(item.expr),
+          lowTokens: toEvalTokens(item.low),
+          highTokens: toEvalTokens(item.high)
+        });
+      }
+    }
+    flushNum();
+    return tokens;
+  }
+
+  function findUsedVariables(seq, outSet = new Set()) {
+    for (const item of seq.items) {
+      if (item.type === 'var' && item.value !== 'Ans') {
+        outSet.add(item.value);
+      } else {
+        const slots = getNodeSlots(item);
+        if (slots) {
+          for (const s of slots) findUsedVariables(s, outSet);
+        }
+      }
+    }
+    return Array.from(outSet);
+  }
+
+  // ---------- HTML Renderer (Textbook Natural Display) ----------
+  function esc(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderDisplayOp(op) {
+    if (op === '*') return '×';
+    if (op === '/') return '÷';
+    if (op === '-') return '−';
+    if (op === 'nPr') return 'P';
+    if (op === 'nCr') return 'C';
+    return op;
+  }
+
+  function renderToHTML(root, cursor, showCursor = true) {
+    function renderSeq(seq, isBox = false) {
+      const isCursorHere = showCursor && cursor && cursor.seq === seq;
+      let html = '';
+      if (seq.items.length === 0) {
+        if (isCursorHere) {
+          html += `<span class="m-slot m-slot-active" data-seq="${seq.id}" data-idx="0"><span class="m-cursor"></span></span>`;
+        } else if (isBox) {
+          html += `<span class="m-slot m-slot-empty" data-seq="${seq.id}" data-idx="0">□</span>`;
+        } else {
+          html += `<span class="m-slot" data-seq="${seq.id}" data-idx="0"></span>`;
+        }
+        return html;
+      }
+
+      for (let i = 0; i <= seq.items.length; i++) {
+        if (isCursorHere && cursor.index === i) {
+          html += `<span class="m-cursor"></span>`;
+        }
+        if (i < seq.items.length) {
+          html += renderItem(seq.items[i], seq.id, i);
+        }
+      }
+      return html;
+    }
+
+    function renderItem(item, seqId, idx) {
+      const attrs = `data-seq="${seqId}" data-idx="${idx + 1}"`;
+      if (item.type === 'char') {
+        if (item.value === '×10') {
+          return `<span class="m-tok m-sci10" ${attrs}>×10</span>`;
+        }
+        return `<span class="m-tok" ${attrs}>${esc(item.value)}</span>`;
+      }
+      if (item.type === 'op') {
+        const cls = item.value === 'nPr' || item.value === 'nCr' ? 'm-tok m-comb' : 'm-tok m-op';
+        return `<span class="${cls}" ${attrs}>${esc(renderDisplayOp(item.value))}</span>`;
+      }
+      if (item.type === 'postfix') {
+        return `<span class="m-tok" ${attrs}>${esc(item.value)}</span>`;
+      }
+      if (item.type === 'const') {
+        const cls = item.value === 'i' || item.value === 'e' ? 'm-tok m-italic' : 'm-tok';
+        return `<span class="${cls}" ${attrs}>${esc(item.value)}</span>`;
+      }
+      if (item.type === 'var') {
+        const cls = item.value === 'Ans' ? 'm-tok m-ans' : 'm-tok m-var';
+        return `<span class="${cls}" ${attrs}>${esc(item.value === 'X' ? 'x' : item.value === 'Y' ? 'y' : item.value)}</span>`;
+      }
+      if (item.type === 'func') {
+        return `<span class="m-tok m-func" ${attrs}>${esc(item.label || item.value + '(')}</span>`;
+      }
+      if (item.type === 'frac') {
+        return `<span class="m-frac" ${attrs}><span class="m-num" data-seq="${item.num.id}" data-idx="${item.num.items.length}">${renderSeq(item.num, true)}</span><span class="m-den" data-seq="${item.den.id}" data-idx="${item.den.items.length}">${renderSeq(item.den, true)}</span></span>`;
+      }
+      if (item.type === 'sqrt') {
+        return `<span class="m-sqrt" ${attrs}><span class="m-rad-wrap"><svg class="m-rad-svg" viewBox="0 0 18 40" preserveAspectRatio="none" aria-hidden="true"><path d="M 1 25 L 4.8 22.5 L 9.2 38.5 L 17 0.4 L 18.5 0.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter" stroke-linecap="butt" vector-effect="non-scaling-stroke"/></svg></span><span class="m-rad-body" data-seq="${item.body.id}" data-idx="${item.body.items.length}">${renderSeq(item.body, true)}</span></span>`;
+      }
+      if (item.type === 'nroot') {
+        return `<span class="m-nroot" ${attrs}><span class="m-root-idx" data-seq="${item.index.id}" data-idx="${item.index.items.length}">${renderSeq(item.index, true)}</span><span class="m-rad-wrap"><svg class="m-rad-svg" viewBox="0 0 18 40" preserveAspectRatio="none" aria-hidden="true"><path d="M 1 25 L 4.8 22.5 L 9.2 38.5 L 17 0.4 L 18.5 0.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter" stroke-linecap="butt" vector-effect="non-scaling-stroke"/></svg></span><span class="m-rad-body" data-seq="${item.body.id}" data-idx="${item.body.items.length}">${renderSeq(item.body, true)}</span></span>`;
+      }
+      if (item.type === 'sup') {
+        return `<span class="m-sup" data-seq="${item.exp.id}" data-idx="${item.exp.items.length}">${renderSeq(item.exp, true)}</span>`;
+      }
+      if (item.type === 'logbase') {
+        return `<span class="m-logbase" ${attrs}>log<span class="m-sub" data-seq="${item.base.id}" data-idx="${item.base.items.length}">${renderSeq(item.base, true)}</span>(<span data-seq="${item.arg.id}" data-idx="${item.arg.items.length}">${renderSeq(item.arg, true)}</span>)</span>`;
+      }
+      if (item.type === 'abs') {
+        return `<span class="m-abs" ${attrs}><span class="m-abs-body" data-seq="${item.body.id}" data-idx="${item.body.items.length}">${renderSeq(item.body, true)}</span></span>`;
+      }
+      if (item.type === 'deriv') {
+        return `<span class="m-deriv" ${attrs}><span class="m-frac m-mini-frac"><span class="m-num">d</span><span class="m-den">dx</span></span><span class="m-paren">(</span><span class="m-grp" data-seq="${item.expr.id}" data-idx="${item.expr.items.length}">${renderSeq(item.expr, true)}</span><span class="m-paren">)</span><span class="m-at"><span class="m-at-bar"></span><span class="m-at-sub">x=<span data-seq="${item.at.id}" data-idx="${item.at.items.length}">${renderSeq(item.at, true)}</span></span></span></span>`;
+      }
+      if (item.type === 'integ') {
+        return `<span class="m-integ" ${attrs}><span class="m-int-sym">∫</span><span class="m-int-lims"><span class="m-lim m-lim-hi" data-seq="${item.high.id}" data-idx="${item.high.items.length}">${renderSeq(item.high, true)}</span><span class="m-lim m-lim-lo" data-seq="${item.low.id}" data-idx="${item.low.items.length}">${renderSeq(item.low, true)}</span></span><span class="m-paren">(</span><span class="m-grp" data-seq="${item.expr.id}" data-idx="${item.expr.items.length}">${renderSeq(item.expr, true)}</span><span class="m-paren">)</span><span class="m-dx">dx</span></span>`;
+      }
+      if (item.type === 'sum') {
+        return `<span class="m-sum" ${attrs}><span class="m-sum-col"><span class="m-lim" data-seq="${item.high.id}" data-idx="${item.high.items.length}">${renderSeq(item.high, true)}</span><span class="m-sum-sym">∑</span><span class="m-lim">x=<span data-seq="${item.low.id}" data-idx="${item.low.items.length}">${renderSeq(item.low, true)}</span></span></span><span class="m-paren">(</span><span class="m-grp" data-seq="${item.expr.id}" data-idx="${item.expr.items.length}">${renderSeq(item.expr, true)}</span><span class="m-paren">)</span></span>`;
+      }
+      return '';
+    }
+
+    return `<span class="m-expr" data-seq="${root.id}" data-idx="${root.items.length}">${renderSeq(root, false)}</span>`;
+  }
+
+  global.MyCalcTree = {
+    createEditor,
+    cloneSeq,
+    isEmpty,
+    clear,
+    insertChar,
+    insertFunc,
+    insertFrac,
+    insertSqrt,
+    insertNRoot,
+    insertSup,
+    insertLogBase,
+    insertAbs,
+    insertDeriv,
+    insertInteg,
+    insertSum,
+    moveLeft,
+    moveRight,
+    moveUp,
+    moveDown,
+    backspace,
+    setCursorById,
+    toEvalTokens,
+    findUsedVariables,
+    renderToHTML
+  };
+})(window);
+
+  </script>
+  <script>
+/**
+ * MYCALC Sound Synthesizer (Web Audio API) & LCD Screenshot Exporter (Canvas)
+ * Zero external dependencies, works 100% offline.
+ */
+(function (global) {
+  'use strict';
+
+  let audioCtx = null;
+
+  function playKeyClick(isSpecial = false) {
+    try {
+      const Ctx = global.AudioContext || global.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isSpecial ? 620 : 480, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.032);
+
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.036);
+    } catch {
+      // Ignore audio errors on restricted devices
+    }
+  }
+
+  /**
+   * Renders the current LCD text & status into a crisp high-DPI PNG Blob
+   * style: 'lcd' (pure white background for notes/printing) | 'frame' (with MYCALC bezel)
+   */
+  function captureLCDToBlob(opts) {
+    const {
+      style = 'lcd',
+      modelName = 'MYCALC 680X EDU',
+      statusText = 'Math  DEG',
+      modeLabel = 'Tính thường',
+      exprText = '',
+      resultText = ''
+    } = opts || {};
+
+    return new Promise((resolve, reject) => {
+      const scale = 2;
+      const w = style === 'frame' ? 540 : 480;
+      const h = style === 'frame' ? 236 : 168;
+      const canvas = document.createElement('canvas');
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      let lx = 0, ly = 0, lw = w, lh = h;
+      if (style === 'frame') {
+        // Outer shell card
+        roundRect(ctx, 0, 0, w, h, 20);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Brand header
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = '800 18px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('MYCALC®', 24, 34);
+        ctx.fillStyle = '#2563eb';
+        ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(modelName.replace('MYCALC ', ''), 118, 34);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('SCIENTIFIC CALCULATOR', w - 24, 34);
+        ctx.textAlign = 'left';
+
+        lx = 22; ly = 48; lw = w - 44; lh = h - 70;
+      }
+
+      // LCD panel
+      roundRect(ctx, lx + 1, ly + 1, lw - 2, lh - 2, style === 'frame' ? 10 : 8);
+      ctx.fillStyle = style === 'frame' ? '#dfe7dc' : '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = style === 'frame' ? '#64748b' : '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Status strip
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(statusText, lx + 14, ly + 22);
+      ctx.textAlign = 'right';
+      ctx.fillText(modeLabel, lx + lw - 14, ly + 22);
+      ctx.textAlign = 'left';
+
+      // Divider
+      ctx.strokeStyle = 'rgba(15,23,42,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(lx + 12, ly + 30);
+      ctx.lineTo(lx + lw - 12, ly + 30);
+      ctx.stroke();
+
+      // Expression
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '600 24px "Cambria Math", "Segoe UI", Georgia, serif';
+      const cleanExpr = (exprText || '').trim();
+      ctx.fillText(truncateCanvasText(ctx, cleanExpr, lw - 32), lx + 16, ly + 72);
+
+      // Result (bottom-right)
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 30px "Cambria Math", "Segoe UI", Georgia, serif';
+      ctx.textAlign = 'right';
+      const cleanRes = (resultText || '').trim();
+      ctx.fillText(truncateCanvasText(ctx, cleanRes, lw - 32), lx + lw - 16, ly + lh - 22);
+      ctx.textAlign = 'left';
+
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Không thể tạo ảnh LCD'));
+      }, 'image/png');
+    });
+  }
+
+  function truncateCanvasText(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    let t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) {
+      t = t.slice(0, -1);
+    }
+    return t + '…';
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function exportLCDImage(opts) {
+    const blob = await captureLCDToBlob(opts);
+    // Try clipboard first
+    if (navigator.clipboard && global.ClipboardItem) {
+      try {
+        await navigator.clipboard.write([new global.ClipboardItem({ 'image/png': blob })]);
+        return { method: 'clipboard', blob };
+      } catch {
+        // Fallback to download
+      }
+    }
+    downloadBlob(blob, `MYCALC-LCD-${Date.now()}.png`);
+    return { method: 'download', blob };
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  global.MyCalcExtras = {
+    playKeyClick,
+    exportLCDImage,
+    downloadBlob,
+    captureLCDToBlob
+  };
+})(window);
+
+  </script>
+  <script>
+/**
+ * MYCALC Student Step-by-Step Calculator Guides
+ * Interactive learning recipes tailored for Vietnamese THCS & THPT students.
+ */
+(function (global) {
+  'use strict';
+
+  global.MyCalcGuides = [
+    {
+      id: 'frac-sqrt',
+      level: 'THCS',
+      title: 'Tính phân số, căn thức & đổi S⇔D',
+      desc: 'Tính chính xác biểu thức √9 + 1/2 dưới dạng phân số tối giản rồi đổi sang số thập phân.',
+      keys: ['√■', '9', '▶', '+', '■/□', '1', '▼', '2', '='],
+      tip: 'Sau khi có kết quả 7/2, nhấn phím S⇔D để chuyển sang 3.5 và nhấn SHIFT + S⇔D để đổi sang hỗn số 3 1/2.',
+      demo: 'sqrt9_half'
+    },
+    {
+      id: 'prime-fact',
+      level: 'THCS',
+      title: 'Phân tích số ra thừa số nguyên tố (FACT)',
+      desc: 'Phân tích số 360 thành tích các thừa số nguyên tố (2³×3²×5).',
+      keys: ['3', '6', '0', '=', 'SHIFT', '°′″ (FACT)'],
+      tip: 'Rất hữu ích khi rút gọn phân số, tìm ƯCLN và BCNN lớp 6–9.',
+      demo: 'fact360'
+    },
+    {
+      id: 'gcd-lcm',
+      level: 'THCS',
+      title: 'Tìm ƯCLN (GCD), BCNN (LCM) & Chia có dư (÷R)',
+      desc: 'Tính ƯCLN của 48 và 180 trực tiếp trên màn hình.',
+      keys: ['ALPHA', '× (GCD)', '4', '8', 'SHIFT', ') (,)', '1', '8', '0', ')', '='],
+      tip: 'Để chia lấy thương và dư, dùng ALPHA + ■/□ (÷R), ví dụ: 17 ÷R 5 → Q=3, R=2.',
+      demo: 'gcd_demo'
+    },
+    {
+      id: 'quad-eqn',
+      level: 'THCS & THPT',
+      title: 'Giải phương trình bậc 2 & Tìm cực trị Parabol',
+      desc: 'Giải nhanh x² − 5x + 6 = 0 kèm tọa độ đỉnh (giá trị lớn nhất/nhỏ nhất).',
+      keys: ['MENU', '8 (PT/Hệ PT)', 'PT bậc 2', 'Nhập a=1, b=-5, c=6', 'Giải'],
+      tip: 'MYCALC tự động hiển thị cả nghiệm thực, nghiệm phức và điểm cực trị (Min/Max) của hàm bậc 2.',
+      demo: 'open_eqn'
+    },
+    {
+      id: 'table-fx',
+      level: 'THPT',
+      title: 'Lập bảng giá trị hàm số f(x) (TABLE)',
+      desc: 'Khảo sát nhanh GTLN/GTNN hoặc tìm nghiệm gần đúng của f(x) = x² − 4x + 3 trên [0; 4].',
+      keys: ['MENU', '7 (Bảng giá trị)', 'Nhập x² − 4x + 3', 'Start=0, End=4, Step=0.5'],
+      tip: 'Học sinh THPT thường dùng chế độ TABLE để kiểm tra cực trị, đồng biến/nghịch biến và trắc nghiệm hàm số.',
+      demo: 'open_table'
+    },
+    {
+      id: 'integral-deriv',
+      level: 'THPT',
+      title: 'Tính Tích phân xác định & Đạo hàm tại điểm',
+      desc: 'Tính ∫₀¹ x² dx = 1/3 bằng phím tích phân trực quan.',
+      keys: ['∫', 'x', 'x²', '▶', '0', '▲', '1', '='],
+      tip: 'Nhấn SHIFT + ∫ để bấm đạo hàm d/dx tại một điểm x₀ bất kỳ.',
+      demo: 'integ_demo'
+    },
+    {
+      id: 'solve-x',
+      level: 'THPT',
+      title: 'Tìm nghiệm x bằng lệnh SOLVE',
+      desc: 'Giải nhanh phương trình 2x + 5 = 17 mà không cần biến đổi tay.',
+      keys: ['2', 'x', '+', '5', 'ALPHA', 'CALC (=)', '1', '7', 'SHIFT', 'CALC (SOLVE)'],
+      tip: 'Dùng phím ALPHA + CALC để gõ dấu "=" trong phương trình, sau đó bấm SHIFT + CALC để máy tự tìm x.',
+      demo: 'solve_demo'
+    }
+  ];
+})(window);
+
+  </script>
+  <script>
+/**
+ * MYCALC 580X EDU — Rust Native UI Controller
+ * 100% of math evaluation, symbolic formatting, solvers, TVM, GEOM, Stats,
+ * Matrix, Vector, Base-N, Table & Formulas are computed by the compiled Rust backend.
+ */
+(function (global) {
+  'use strict';
+
+  const T = global.MyCalcTree;
+  const X = global.MyCalcExtras;
+
+  const MODES = [
+    { id: '1', key: '1', name: 'Tính thường', short: '1: Tính thường' },
+    { id: '2', key: '2', name: 'Số phức', short: '2: Số phức' },
+    { id: '3', key: '3', name: 'Hệ cơ số', short: '3: Hệ cơ số' },
+    { id: '4', key: '4', name: 'Ma trận', short: '4: Ma trận' },
+    { id: '5', key: '5', name: 'Vectơ Oxyz', short: '5: Vectơ Oxyz' },
+    { id: '6', key: '6', name: 'Thống kê', short: '6: Thống kê' },
+    { id: '7', key: '7', name: 'Bảng giá trị', short: '7: Bảng giá trị' },
+    { id: '8', key: '8', name: 'PT / Hệ PT', short: '8: PT / Hệ PT' },
+    { id: '9', key: '9', name: 'Bất PT', short: '9: Bất PT' },
+    { id: 'A', key: '0', name: 'Công thức', short: 'A: Công thức' },
+    { id: 'B', key: 'DMS', name: 'TVM Tài chính', short: 'B: TVM' },
+    { id: 'C', key: 'INV', name: 'GEOM Hình học', short: 'C: GEOM' }
+  ];
+
+  const MODE_ICONS = {
+    '1': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 4l7 7M14 4l-7 7M22 7.5h9M10.5 16v8M6.5 20h8M22 20h9"/><circle cx="26.5" cy="4" r="1.4" fill="currentColor" stroke="none"/><circle cx="26.5" cy="11" r="1.4" fill="currentColor" stroke="none"/></svg>`,
+    '2': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="30" height="20" rx="1.5"/><line x1="17" y1="4" x2="17" y2="24"/><text x="10" y="19" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="14" fill="currentColor" stroke="none">i</text><path d="M29 9l-8 10h9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    '3': `<svg class="mt-svg" viewBox="0 0 36 28"><text x="10" y="12" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="11" fill="currentColor">2</text><text x="25" y="12" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="11" fill="currentColor">8</text><text x="10" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="10.5" fill="currentColor">10</text><text x="25" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="10.5" fill="currentColor">16</text></svg>`,
+    '4': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4H5v20h4M27 4h4v20h-4"/><rect x="11" y="7" width="5" height="5"/><rect x="20" y="7" width="5" height="5"/><rect x="11" y="16" width="5" height="5"/><rect x="20" y="16" width="5" height="5"/></svg>`,
+    '5': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22V6M6.5 9.5L10 6l3.5 3.5"/><path d="M10 22h17M23.5 18.5L27 22l-3.5 3.5"/><path d="M10 22L24 8M19 8h5v5"/></svg>`,
+    '6': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v19h27" stroke-linecap="round"/><rect x="9" y="16" width="4" height="7"/><rect x="14" y="12" width="4" height="11"/><rect x="19" y="8" width="4" height="15"/><rect x="24" y="14" width="4" height="9"/></svg>`,
+    '7': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="28" height="20" rx="1.5"/><line x1="4" y1="10" x2="32" y2="10"/><line x1="18" y1="4" x2="18" y2="24"/><line x1="8" y1="15" x2="14" y2="15"/><line x1="22" y1="15" x2="28" y2="15"/><line x1="8" y1="20" x2="14" y2="20"/><line x1="22" y1="20" x2="28" y2="20"/></svg>`,
+    '8': `<svg class="mt-svg" viewBox="0 0 36 28"><text x="11" y="12" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">x</text><text x="24" y="12" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">y</text><text x="18" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="12" fill="currentColor">= 0</text></svg>`,
+    '9': `<svg class="mt-svg" viewBox="0 0 36 28"><text x="11" y="12" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">x</text><text x="24" y="12" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">y</text><text x="18" y="24" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="12" fill="currentColor">&gt; 0</text></svg>`,
+    'A': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M18 7c-3-2-8-2-12-1v16c4-1 9-1 12 1 3-2 8-2 12-1V6c-4-1-9-1-12 1z"/><line x1="18" y1="7" x2="18" y2="23"/><line x1="9" y1="11" x2="14" y2="11"/><line x1="9" y1="15" x2="14" y2="15"/><line x1="22" y1="11" x2="27" y2="11"/><line x1="22" y1="15" x2="27" y2="15"/></svg>`,
+    'B': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21l7-7 5 4 11-11"/><path d="M23 7h6v6"/><text x="13" y="26" text-anchor="middle" font-family="Segoe UI,sans-serif" font-weight="900" font-size="8.5" fill="currentColor" stroke="none">TVM %</text></svg>`,
+    'C': `<svg class="mt-svg" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="6,23 30,23 14,5"/><path d="M12,23a6,6 0 0 0 -1.5,-4.2"/><rect x="23" y="18" width="5" height="5" stroke-width="1.5"/></svg>`
+  };
+
+  const SHELL_THEMES = [
+    { id: 'charcoal', bg: '#3f4146', name: 'Đen xám' },
+    { id: 'cream', bg: '#f5efe0', name: 'Trắng kem' },
+    { id: 'pink', bg: '#f8d7e5', name: 'Hồng nhạt' },
+    { id: 'sky', bg: '#cfe6fc', name: 'Xanh nhạt' },
+    { id: 'cement', bg: '#a7aeb5', name: 'Xám xi măng' }
+  ];
+
+  const DEFAULT_SETTINGS = {
+    model: '580x',
+    theme: 'charcoal',
+    angleUnit: 'DEG',
+    lcdCaptureStyle: 'lcd',
+    highContrastKey: false,
+    sound: true,
+    touchLcd: true,
+    zoom: 1,
+    showKeylog: false
+  };
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem('mycalc_rust_settings_v1');
+      return raw ? Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw)) : Object.assign({}, DEFAULT_SETTINGS);
+    } catch {
+      return Object.assign({}, DEFAULT_SETTINGS);
+    }
+  }
+  function saveSettings() {
+    try { localStorage.setItem('mycalc_rust_settings_v1', JSON.stringify(state.settings)); } catch {}
+  }
+
+  const state = {
+    settings: loadSettings(),
+    mode: '1',
+    menuOpen: false,
+    menuHighlightId: '1',
+    shift: false,
+    alpha: false,
+    stoPending: false,
+    editor: T.createEditor(),
+    evaluated: false,
+    lastResult: null,
+    displayFormat: 'exact',
+    hasMem: false,
+    lastClearedRoot: null,
+    history: [],
+    historyIndex: -1,
+    keylog: [],
+    lastHighlightedBtn: null,
+    formulasCache: null,
+    // Solver states
+    eqnTab: 'quad',
+    ineqDeg: 2,
+    ineqOp: '>',
+    matSize: 2,
+    vecDim: 3,
+    baseVal: '255',
+    baseCur: 10,
+    activeSolverInput: null,
+    solverInputFresh: true,
+    // Mode 6 Stats spreadsheet
+    statRows: [{ x: '', f: '1' }],
+    statShowFreq: false,
+    statView: 'table',
+    statCursor: { row: 0, col: 'x' },
+    statEditing: false,
+    statBuffer: '',
+    statLastRows: null,
+    // Mode B TVM & Mode C GEOM
+    tvmTab: 'simple',
+    tvmCompMode: '0',
+    tvmPerMode: 'loan',
+    geomTab: 'dist',
+    geomDistSub: 'pt_plane',
+    geomAngleSub: 'lines',
+    geomInterSub: 'lines2',
+    geomRelSub: 'lines3'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const elShell = $('calc-shell');
+  const elModelTitle = $('model-title');
+  const elFlagShift = $('flag-shift');
+  const elFlagAlpha = $('flag-alpha');
+  const elFlagSto = $('flag-sto');
+  const elFlagMem = $('flag-mem');
+  const elFlagAngle = $('flag-angle');
+  const elModeName = $('lcd-mode-name');
+  const elLcdMain = $('lcd-main');
+  const elLcdPanel = $('lcd-panel');
+  const elLcdExpr = $('lcd-expr');
+  const elLcdResult = $('lcd-result');
+  const elKeylogDock = $('keylog-dock');
+  const elKeylogBody = $('keylog-body');
+  const elKeylogCount = $('keylog-count');
+  const elToast = $('toast');
+  const elModalBackdrop = $('modal-backdrop');
+  const elModalTitle = $('modal-title');
+  const elModalBody = $('modal-body');
+  const elRustPerf = $('offline-status');
+
+  function escHTML(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove('show'), 2200);
+  }
+
+  function updateRustPerf(us) {
+    if (elRustPerf && typeof us === 'number') {
+      elRustPerf.textContent = `Rust Native · ${us} µs`;
+    }
+  }
+
+  // ---------- Native Rust API Client ----------
+  async function apiPost(path, params) {
+    const body = new URLSearchParams();
+    for (const [k, v] of Object.entries(params || {})) {
+      if (v !== undefined && v !== null) body.set(k, String(v));
+    }
+    const resp = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body.toString()
+    });
+    const data = await resp.json();
+    if (typeof data.us === 'number') updateRustPerf(data.us);
+    return data;
+  }
+
+  // ---------- Natural AST -> Rust Expression Serializer ----------
+  function seqToRustExpr(seq) {
+    let out = '';
+    for (const item of seq.items) {
+      if (item.type === 'char') {
+        if (item.value === '×10') out += '*10^';
+        else out += item.value;
+      } else if (item.type === 'op') {
+        if (item.value === '÷R') out += ' divr ';
+        else if (item.value === 'nPr') out += ' nPr ';
+        else if (item.value === 'nCr') out += ' nCr ';
+        else out += item.value;
+      } else if (item.type === 'postfix') {
+        out += item.value;
+      } else if (item.type === 'const') {
+        out += item.value === 'π' ? 'pi' : item.value;
+      } else if (item.type === 'var') {
+        out += item.value;
+      } else if (item.type === 'func') {
+        const fnMap = { 'sin⁻¹': 'asin', 'cos⁻¹': 'acos', 'tan⁻¹': 'atan' };
+        out += (fnMap[item.value] || item.value) + '(';
+      } else if (item.type === 'frac') {
+        out += `((${seqToRustExpr(item.num)})/(${seqToRustExpr(item.den)}))`;
+      } else if (item.type === 'sqrt') {
+        out += `sqrt(${seqToRustExpr(item.body)})`;
+      } else if (item.type === 'nroot') {
+        out += `nroot(${seqToRustExpr(item.index)},${seqToRustExpr(item.body)})`;
+      } else if (item.type === 'sup') {
+        out += `^(${seqToRustExpr(item.exp)})`;
+      } else if (item.type === 'logbase') {
+        out += `logb(${seqToRustExpr(item.base)},${seqToRustExpr(item.arg)})`;
+      } else if (item.type === 'abs') {
+        out += `abs(${seqToRustExpr(item.body)})`;
+      } else if (item.type === 'deriv') {
+        out += `deriv(${seqToRustExpr(item.expr)},${seqToRustExpr(item.at)})`;
+      } else if (item.type === 'integ') {
+        out += `integ(${seqToRustExpr(item.expr)},${seqToRustExpr(item.low)},${seqToRustExpr(item.high)})`;
+      } else if (item.type === 'sum') {
+        out += `sum(${seqToRustExpr(item.expr)},${seqToRustExpr(item.low)},${seqToRustExpr(item.high)})`;
+      }
+    }
+    return out;
+  }
+
+  function balanceParens(expr) {
+    let open = 0;
+    for (const ch of expr) {
+      if (ch === '(') open++;
+      else if (ch === ')' && open > 0) open--;
+    }
+    return open > 0 ? expr + ')'.repeat(open) : expr;
+  }
+
+  // ---------- Textbook HTML Formatter for Rust Result Strings ----------
+  function renderRadicalHTML(token) {
+    const m = token.match(/^([−-]?)(\d*)√(\d+)$/);
+    if (!m) return escHTML(token);
+    const [, sign, coeff, inside] = m;
+    return `${sign}${coeff}<span class="r-sqrt"><span class="m-rad-wrap"><svg class="m-rad-svg" viewBox="0 0 18 40" preserveAspectRatio="none" aria-hidden="true"><path d="M 1 25 L 4.8 22.5 L 9.2 38.5 L 17 0.4 L 18.5 0.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter" stroke-linecap="butt" vector-effect="non-scaling-stroke"/></svg></span><span class="r-rad-body">${inside}</span></span>`;
+  }
+
+  function formatRustTextToHTML(txt) {
+    if (!txt) return '';
+    const s = String(txt).trim();
+    // Scientific notation a×10^b
+    const sci = s.match(/^([−-]?\d+(?:\.\d+)?)×10\^([−-]?\d+)$/);
+    if (sci) {
+      return `${escHTML(sci[1])}<span class="r-sci">×10<sup>${escHTML(sci[2])}</sup></span>`;
+    }
+    // Single exact fraction like −7/2, √2/2, 3π/4, 2√3/5
+    if (s.includes('/') && !s.includes(' ') && s.split('/').length === 2) {
+      const [rawNum, den] = s.split('/');
+      const neg = rawNum.startsWith('−') || rawNum.startsWith('-');
+      const numBody = neg ? rawNum.slice(1) : rawNum;
+      const numHTML = numBody.includes('√') ? renderRadicalHTML(numBody) : escHTML(numBody);
+      return `${neg ? '−' : ''}<span class="r-frac"><span class="r-num">${numHTML}</span><span class="r-den">${escHTML(den)}</span></span>`;
+    }
+    // Standalone radical like 2√3 or −√2
+    if (/^[−-]?\d*√\d+$/.test(s)) {
+      return renderRadicalHTML(s);
+    }
+    // Mixed fraction like "2 3/5"
+    const mix = s.match(/^([−-]?\d+)\s+(\d+)\/(\d+)$/);
+    if (mix) {
+      return `${escHTML(mix[1])}<span class="r-frac"><span class="r-num">${mix[2]}</span><span class="r-den">${mix[3]}</span></span>`;
+    }
+    return escHTML(s);
+  }
+
+  // ---------- Viewport Auto-Fit & Settings ----------
+  function fitCalculatorToViewport() {
+    if (!elShell) return;
+    const natW = Math.max(elShell.offsetWidth, elShell.scrollWidth) || 392;
+    const natH = Math.max(elShell.offsetHeight, elShell.scrollHeight) || 804;
+    const keylogH = elKeylogDock && !elKeylogDock.classList.contains('hidden') ? elKeylogDock.offsetHeight + 8 : 0;
+    const vw = Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth);
+    const vh = Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight);
+    const availW = Math.max(200, vw - 12);
+    const availH = Math.max(240, vh - keylogH - 12);
+    const fitScale = Math.min(availW / natW, availH / natH);
+    const desired = Math.min(state.settings.zoom, fitScale);
+    const finalScale = Math.max(0.4, Math.min(desired, 1.35));
+    document.documentElement.style.setProperty('--calc-scale', finalScale.toFixed(4));
+  }
+
+  function applySettingsToDOM() {
+    const s = state.settings;
+    elShell.dataset.theme = s.theme;
+    elShell.dataset.model = s.model;
+    elModelTitle.textContent = s.model === '580x' ? '580X EDU' : '570S EDU';
+    elFlagAngle.textContent = s.angleUnit === 'DEG' ? 'D' : s.angleUnit === 'RAD' ? 'R' : 'G';
+    elKeylogDock.classList.toggle('hidden', !s.showKeylog);
+    $('zoom-indicator').textContent = s.zoom === 1
+      ? 'Freeware · MYCALC EDU · Rust v1.3.1'
+      : `Freeware · MYCALC EDU · Rust ${Math.round(s.zoom * 100)}%`;
+    requestAnimationFrame(fitCalculatorToViewport);
+  }
+
+  function renderStatusFlags() {
+    elFlagShift.classList.toggle('hidden', !state.shift);
+    elFlagAlpha.classList.toggle('hidden', !state.alpha);
+    elFlagSto.classList.toggle('hidden', !state.stoPending);
+    elFlagMem.classList.toggle('hidden', !state.hasMem);
+    elFlagAngle.textContent = state.settings.angleUnit === 'DEG' ? 'D' : state.settings.angleUnit === 'RAD' ? 'R' : 'G';
+    const shiftBtn = document.querySelector('[data-key="SHIFT"]');
+    const alphaBtn = document.querySelector('[data-key="ALPHA"]');
+    if (shiftBtn) shiftBtn.classList.toggle('is-toggled-shift', state.shift);
+    if (alphaBtn) alphaBtn.classList.toggle('is-toggled-alpha', state.alpha);
+    const modeObj = MODES.find((m) => m.id === state.mode) || MODES[0];
+    elModeName.textContent = state.menuOpen ? 'CHỌN CHẾ ĐỘ' : modeObj.short;
+  }
+
+  function renderLCD() {
+    renderStatusFlags();
+    if (state.menuOpen) {
+      elLcdMain.classList.add('hidden');
+      elLcdPanel.classList.remove('hidden');
+      renderModeMenu();
+      return;
+    }
+    if (state.mode === '1' || state.mode === '2') {
+      elLcdPanel.classList.add('hidden');
+      elLcdMain.classList.remove('hidden');
+      elLcdExpr.innerHTML = T.renderToHTML(state.editor.root, state.editor.cursor, !state.evaluated);
+      renderResultLine();
+      const cur = elLcdExpr.querySelector('.m-cursor');
+      if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } else {
+      elLcdMain.classList.add('hidden');
+      elLcdPanel.classList.remove('hidden');
+      renderActiveSolverPanel();
+    }
+  }
+
+  function renderResultLine() {
+    const r = state.lastResult;
+    elLcdResult.classList.remove('is-error');
+    if (!r) { elLcdResult.innerHTML = ''; return; }
+    if (!r.ok && r.error) {
+      elLcdResult.classList.add('is-error');
+      elLcdResult.textContent = r.error;
+      return;
+    }
+    if (r.kind === 'info') {
+      elLcdResult.innerHTML = `<span style="font-size:15px;">${r.html}</span>`;
+      return;
+    }
+    if (r.kind === 'divr' || r.kind === 'solve') {
+      const txt = state.displayFormat === 'decimal' ? r.decimal : r.exact;
+      elLcdResult.innerHTML = `<span style="font-size:19px;">${escHTML(txt)}</span>`;
+      return;
+    }
+    if (r.kind === 'complex') {
+      if (state.displayFormat === 'polar' && r.polar) {
+        elLcdResult.innerHTML = `<span class="lcd-hint-tag">r∠θ</span>${escHTML(r.polar)}`;
+      } else if (state.displayFormat === 'decimal') {
+        elLcdResult.innerHTML = escHTML(r.decimal);
+      } else {
+        elLcdResult.innerHTML = escHTML(r.exact);
+      }
+      return;
+    }
+    if (r.kind === 'real') {
+      const fmt = state.displayFormat;
+      if (fmt === 'fact' && r.fact) {
+        elLcdResult.innerHTML = `<span class="lcd-hint-tag">FACT</span>${escHTML(r.fact)}`;
+        return;
+      }
+      if (fmt === 'dms' && r.dms) {
+        elLcdResult.innerHTML = `<span class="lcd-hint-tag">DMS</span>${escHTML(r.dms)}`;
+        return;
+      }
+      if (fmt === 'mixed' && r.mixed) {
+        elLcdResult.innerHTML = `<span class="lcd-hint-tag">a b/c</span>${formatRustTextToHTML(r.mixed)}`;
+        return;
+      }
+      if (fmt === 'eng' && typeof r.value === 'number') {
+        const val = r.value;
+        if (val === 0) { elLcdResult.innerHTML = '0'; return; }
+        const exp3 = Math.floor(Math.log10(Math.abs(val)) / 3) * 3;
+        const mant = (val / Math.pow(10, exp3)).toPrecision(7).replace(/\.?0+$/, '');
+        const expStr = String(exp3).replace('-', '−');
+        elLcdResult.innerHTML = `<span class="lcd-hint-tag">ENG</span>${mant.replace('-', '−')}<span class="r-sci">×10<sup>${expStr}</sup></span>`;
+        return;
+      }
+      if (fmt === 'decimal') {
+        elLcdResult.innerHTML = formatRustTextToHTML(r.decimal);
+      } else {
+        elLcdResult.innerHTML = formatRustTextToHTML(r.exact);
+      }
+    }
+  }
+
+  // ---------- Keylog & Feedback ----------
+  function pushKeylog(cap) {
+    if (!cap) return;
+    state.keylog.push(cap);
+    if (state.keylog.length > 120) state.keylog.shift();
+    elKeylogCount.textContent = `${state.keylog.length} phím`;
+    elKeylogBody.innerHTML = state.keylog.length === 0
+      ? '<span class="keylog-empty">Các phím bạn bấm sẽ hiện tại đây…</span>'
+      : state.keylog.map((c, idx) => `<span class="kcap${idx === state.keylog.length - 1 ? ' kcap-last' : ''}">${escHTML(c)}</span>`).join('');
+    elKeylogBody.scrollTop = elKeylogBody.scrollHeight;
+  }
+
+  function feedbackButton(btnEl, isSpecial = false) {
+    if (state.settings.sound && X) X.playKeyClick(isSpecial);
+    if (!btnEl) return;
+    btnEl.classList.add('is-pressed');
+    setTimeout(() => btnEl.classList.remove('is-pressed'), 100);
+    if (state.settings.highContrastKey) {
+      if (state.lastHighlightedBtn) state.lastHighlightedBtn.classList.remove('hi-last');
+      btnEl.classList.add('hi-last');
+      state.lastHighlightedBtn = btnEl;
+    }
+  }
+
+  // ---------- Mode Selection & Menu ----------
+  function selectMode(modeId) {
+    state.menuOpen = false;
+    state.shift = false;
+    state.alpha = false;
+    state.stoPending = false;
+    if (modeId === 'A') {
+      openFormulasModal();
+      renderLCD();
+      return;
+    }
+    state.mode = modeId;
+    if (modeId === '1' || modeId === '2') {
+      state.evaluated = false;
+      state.lastResult = null;
+    }
+    renderLCD();
+  }
+
+  function renderModeMenu() {
+    const activeId = state.menuHighlightId || state.mode;
+    const curModeObj = MODES.find((m) => m.id === activeId) || MODES[0];
+    elLcdPanel.innerHTML = `
+      <div class="menu-screen">
+        <div class="menu-grid">
+          ${MODES.map((m) => `
+            <button class="menu-tile${activeId === m.id ? ' active' : ''}" data-mode-id="${m.id}" data-mode-label="${escHTML(m.id + ': ' + m.name)}" title="${escHTML(m.id + ': ' + m.name)}">
+              ${MODE_ICONS[m.id] || ''}
+              <span class="mt-badge">${m.id}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="menu-caption" class="menu-caption">${escHTML(curModeObj.id + ': ' + curModeObj.name)}</div>
+      </div>
+    `;
+    const capEl = $('menu-caption');
+    elLcdPanel.querySelectorAll('.menu-tile').forEach((btn) => {
+      btn.onmouseenter = () => {
+        state.menuHighlightId = btn.dataset.modeId;
+        if (capEl) capEl.textContent = btn.dataset.modeLabel;
+      };
+      btn.onclick = () => selectMode(btn.dataset.modeId);
+    });
+  }
+
+  // ---------- Rust Evaluation (Mode 1 & Mode 2) ----------
+  function prepareEditAfterEval(continueWithAns = false) {
+    if (!state.evaluated) return;
+    state.evaluated = false;
+    const prevWasError = state.lastResult && !state.lastResult.ok && state.lastResult.error;
+    T.clear(state.editor);
+    state.lastResult = null;
+    state.displayFormat = 'exact';
+    if (continueWithAns && !prevWasError) T.insertChar(state.editor, 'Ans', 'var');
+  }
+
+  async function evaluateCurrentExpression(forceDecimal = false, solveX0 = null) {
+    if (T.isEmpty(state.editor)) return;
+    const expr = balanceParens(seqToRustExpr(state.editor.root));
+    if (expr.includes('=') && solveX0 === null) {
+      openSolveModal();
+      return;
+    }
+    try {
+      const params = {
+        expr,
+        angle: state.settings.angleUnit,
+        complex: state.mode === '2' ? '1' : '0'
+      };
+      if (solveX0 !== null) params.x0 = solveX0;
+      const res = await apiPost('/api/eval', params);
+      state.lastResult = res;
+      state.evaluated = true;
+      state.displayFormat = forceDecimal ? 'decimal' : 'exact';
+      if (res.ok) {
+        state.history.push({ rootClone: T.cloneSeq(state.editor.root), res });
+        if (state.history.length > 40) state.history.shift();
+        state.historyIndex = state.history.length;
+      }
+    } catch {
+      state.lastResult = { ok: false, error: 'Rust Engine ERROR' };
+      state.evaluated = true;
+    }
+    renderLCD();
+  }
+
+  function recallHistory(dir) {
+    if (state.history.length === 0) return;
+    if (state.historyIndex < 0) state.historyIndex = state.history.length;
+    const next = state.historyIndex + dir;
+    if (next < 0 || next >= state.history.length) return;
+    state.historyIndex = next;
+    const h = state.history[next];
+    state.editor.root = T.cloneSeq(h.rootClone);
+    state.editor.cursor = { seq: state.editor.root, index: state.editor.root.items.length };
+    state.lastResult = h.res;
+    state.evaluated = true;
+    state.displayFormat = 'exact';
+    renderLCD();
+  }
+
+  // ---------- Main Key Dispatcher ----------
+  async function handleKey(key, btnEl = null) {
+    const cap = btnEl ? btnEl.dataset.cap : key;
+    feedbackButton(btnEl, ['EQ', 'AC', 'DEL', 'MENU', 'SHIFT', 'ALPHA'].includes(key));
+
+    if (state.menuOpen) {
+      if (key === 'MENU' || key === 'AC' || key === 'ON') { state.menuOpen = false; renderLCD(); return; }
+      if (['LEFT', 'RIGHT', 'UP', 'DOWN'].includes(key)) {
+        const curIdx = Math.max(0, MODES.findIndex((m) => m.id === state.menuHighlightId));
+        let nextIdx = curIdx;
+        if (key === 'LEFT') nextIdx = (curIdx - 1 + MODES.length) % MODES.length;
+        else if (key === 'RIGHT') nextIdx = (curIdx + 1) % MODES.length;
+        else if (key === 'UP') nextIdx = (curIdx - 4 + MODES.length) % MODES.length;
+        else if (key === 'DOWN') nextIdx = (curIdx + 4) % MODES.length;
+        state.menuHighlightId = MODES[nextIdx].id;
+        renderModeMenu();
+        return;
+      }
+      if (key === 'EQ') { selectMode(state.menuHighlightId || state.mode); return; }
+      const found = MODES.find((m) => m.key === key || m.id === key);
+      if (found) { selectMode(found.id); return; }
+      return;
+    }
+
+    if (key === 'MENU') {
+      if (state.shift) { state.shift = false; openSettingsModal(); renderStatusFlags(); return; }
+      state.menuOpen = true;
+      state.menuHighlightId = state.mode;
+      pushKeylog('MENU');
+      renderLCD();
+      return;
+    }
+
+    if (key === 'ON') {
+      state.shift = false; state.alpha = false; state.stoPending = false; state.menuOpen = false;
+      T.clear(state.editor);
+      state.evaluated = false; state.lastResult = null; state.displayFormat = 'exact';
+      if (state.mode !== '1' && state.mode !== '2') state.mode = '1';
+      pushKeylog('ON');
+      renderLCD();
+      return;
+    }
+
+    if (state.mode !== '1' && state.mode !== '2') {
+      handleSolverKey(key, cap);
+      return;
+    }
+
+    if (key === 'SHIFT') { state.shift = !state.shift; state.alpha = false; pushKeylog('SHIFT'); renderStatusFlags(); return; }
+    if (key === 'ALPHA') { state.alpha = !state.alpha; state.shift = false; pushKeylog('ALPHA'); renderStatusFlags(); return; }
+
+    if (state.stoPending) {
+      const varKeyMap = { NEG: 'A', DMS: 'B', INV: 'C', SIN: 'D', COS: 'E', TAN: 'F', LPAREN: 'X', RPAREN: 'Y', SD: 'Z', MPLUS: 'M', VAR_X: 'X' };
+      const targetVar = varKeyMap[key];
+      state.stoPending = false;
+      if (targetVar) {
+        const res = await apiPost('/api/var', { op: 'set', name: targetVar });
+        if (targetVar === 'M') state.hasMem = true;
+        state.evaluated = true;
+        state.lastResult = { ok: true, kind: 'info', html: escHTML(res.text || `Ans → ${targetVar}`) };
+        pushKeylog(`→${targetVar}`);
+        showToast(`Đã lưu vào biến ${targetVar}`);
+        renderLCD();
+        return;
+      }
+    }
+
+    const isShift = state.shift;
+    const isAlpha = state.alpha;
+    state.shift = false;
+    state.alpha = false;
+
+    if (key === 'LEFT') { if (state.evaluated) state.evaluated = false; T.moveLeft(state.editor); renderLCD(); return; }
+    if (key === 'RIGHT') { if (state.evaluated) state.evaluated = false; T.moveRight(state.editor); renderLCD(); return; }
+    if (key === 'UP') { if (state.evaluated || T.isEmpty(state.editor)) recallHistory(-1); else { T.moveUp(state.editor); renderLCD(); } return; }
+    if (key === 'DOWN') { if (state.evaluated) recallHistory(1); else { T.moveDown(state.editor); renderLCD(); } return; }
+
+    if (key === 'AC') {
+      if (isShift) { showToast('MYCALC 580X Rust đã tạm nghỉ (Nhấn ON để bật)'); return; }
+      if (!T.isEmpty(state.editor)) state.lastClearedRoot = T.cloneSeq(state.editor.root);
+      T.clear(state.editor);
+      state.evaluated = false; state.lastResult = null; state.displayFormat = 'exact';
+      pushKeylog('AC');
+      renderLCD();
+      return;
+    }
+
+    if (key === 'DEL') {
+      if (isAlpha && state.lastClearedRoot) {
+        state.editor.root = T.cloneSeq(state.lastClearedRoot);
+        state.editor.cursor = { seq: state.editor.root, index: state.editor.root.items.length };
+        state.evaluated = false; state.lastResult = null;
+        showToast('Đã hoàn tác biểu thức (UNDO)');
+        renderLCD();
+        return;
+      }
+      if (state.evaluated) state.evaluated = false;
+      T.backspace(state.editor);
+      pushKeylog('DEL');
+      renderLCD();
+      return;
+    }
+
+    if (key === 'EQ') { pushKeylog(isShift ? '≈' : '='); await evaluateCurrentExpression(isShift); return; }
+
+    if (key === 'SD') {
+      if (isAlpha) { prepareEditAfterEval(false); T.insertChar(state.editor, 'Z', 'var'); renderLCD(); return; }
+      if (state.evaluated && state.lastResult && state.lastResult.ok) {
+        if (isShift) state.displayFormat = state.displayFormat === 'mixed' ? 'exact' : 'mixed';
+        else if (state.lastResult.kind === 'complex') state.displayFormat = state.displayFormat === 'polar' ? 'exact' : 'polar';
+        else state.displayFormat = state.displayFormat === 'decimal' ? 'exact' : 'decimal';
+        pushKeylog(isShift ? 'a b/c' : 'S⇔D');
+        renderLCD();
+        return;
+      }
+    }
+
+    if (key === 'DMS') {
+      if (isShift) {
+        if (state.evaluated && state.lastResult && state.lastResult.fact) {
+          state.displayFormat = state.displayFormat === 'fact' ? 'exact' : 'fact';
+          pushKeylog('FACT');
+          renderLCD();
+          return;
+        }
+        showToast('Tính một số nguyên ≥ 2 rồi bấm SHIFT + °′″ (FACT)');
+        return;
+      }
+      if (isAlpha) { prepareEditAfterEval(false); T.insertChar(state.editor, 'B', 'var'); renderLCD(); return; }
+      if (state.evaluated && state.lastResult && state.lastResult.dms) {
+        state.displayFormat = state.displayFormat === 'dms' ? 'exact' : 'dms';
+        pushKeylog('°′″');
+        renderLCD();
+        return;
+      }
+      prepareEditAfterEval(false);
+      T.insertChar(state.editor, '°', 'postfix');
+      renderLCD();
+      return;
+    }
+
+    if (key === 'ENG') {
+      if (isShift) { prepareEditAfterEval(false); T.insertChar(state.editor, '∠', 'op'); renderLCD(); return; }
+      if (isAlpha) { prepareEditAfterEval(false); T.insertChar(state.editor, 'i', 'const'); renderLCD(); return; }
+      if (state.mode === '2' && !state.evaluated) { T.insertChar(state.editor, 'i', 'const'); renderLCD(); return; }
+      if (state.evaluated && state.lastResult && state.lastResult.kind === 'real') {
+        state.displayFormat = state.displayFormat === 'eng' ? 'exact' : 'eng';
+        renderLCD();
+        return;
+      }
+      return;
+    }
+
+    if (key === 'STO') {
+      if (isShift) { await openRecallModal(); return; }
+      state.stoPending = true;
+      showToast('Chọn biến A–F, X, Y, Z hoặc M để lưu Ans');
+      renderStatusFlags();
+      return;
+    }
+
+    if (key === 'MPLUS') {
+      if (isAlpha) { prepareEditAfterEval(false); T.insertChar(state.editor, 'M', 'var'); renderLCD(); return; }
+      const opSign = isShift ? '-' : '+';
+      const res = await apiPost('/api/eval', { expr: `M ${opSign} Ans`, angle: state.settings.angleUnit, complex: '0' });
+      if (res.ok && typeof res.value === 'number') {
+        await apiPost('/api/var', { op: 'set', name: 'M', val: res.value });
+        state.hasMem = Math.abs(res.value) > 1e-12;
+        showToast(`M ${opSign}= Ans (${res.exact})`);
+      }
+      renderLCD();
+      return;
+    }
+
+    if (key === 'CALC') {
+      if (isShift) { openSolveModal(); return; }
+      if (isAlpha) { prepareEditAfterEval(false); T.insertChar(state.editor, '=', 'op'); renderLCD(); return; }
+      await openCalcModal();
+      return;
+    }
+
+    if (key === 'OPTN') { openOptnModal(); return; }
+    if (key === '7' && isShift) { openConstantsModal(); return; }
+    if (key === '8' && isShift) { openUnitConvModal(); return; }
+    if (key === '9' && isShift) { await resetAllVars(); return; }
+
+    // Input keys
+    const continueAns = ['ADD', 'SUB', 'MUL', 'DIV', 'SQ', 'POW', 'INV'].includes(key);
+    if (state.evaluated) prepareEditAfterEval(continueAns && !isShift && !isAlpha);
+
+    if (/^[0-9]$/.test(key)) {
+      if (key === '0' && isShift) {
+        T.insertChar(state.editor, String(Math.round(Math.random() * 100) / 100));
+      } else {
+        T.insertChar(state.editor, key);
+      }
+      pushKeylog(key);
+      renderLCD();
+      return;
+    }
+    if (key === 'DOT') {
+      if (isShift) {
+        const r = Math.floor(Math.random() * 1000) / 1000;
+        for (const ch of r.toFixed(3)) T.insertChar(state.editor, ch);
+      } else if (isAlpha) {
+        const r = Math.floor(Math.random() * 100) + 1;
+        for (const ch of String(r)) T.insertChar(state.editor, ch);
+      } else {
+        T.insertChar(state.editor, '.');
+      }
+      pushKeylog('.');
+      renderLCD();
+      return;
+    }
+
+    switch (key) {
+      case 'ADD':
+        if (isShift) T.insertFunc(state.editor, 'pol', 'Pol(');
+        else if (isAlpha) T.insertFunc(state.editor, 'int', 'Int(');
+        else T.insertChar(state.editor, '+', 'op');
+        break;
+      case 'SUB':
+        if (isShift) T.insertFunc(state.editor, 'rec', 'Rec(');
+        else if (isAlpha) T.insertFunc(state.editor, 'intg', 'Intg(');
+        else T.insertChar(state.editor, '-', 'op');
+        break;
+      case 'MUL':
+        if (isShift) T.insertChar(state.editor, 'nPr', 'op');
+        else if (isAlpha) T.insertFunc(state.editor, 'gcd', 'GCD(');
+        else T.insertChar(state.editor, '*', 'op');
+        break;
+      case 'DIV':
+        if (isShift) T.insertChar(state.editor, 'nCr', 'op');
+        else if (isAlpha) T.insertFunc(state.editor, 'lcm', 'LCM(');
+        else T.insertChar(state.editor, '/', 'op');
+        break;
+      case 'EXP10':
+        if (isShift) T.insertChar(state.editor, 'π', 'const');
+        else if (isAlpha) T.insertChar(state.editor, 'e', 'const');
+        else { T.insertChar(state.editor, '×10', 'char'); T.insertSup(state.editor); }
+        break;
+      case 'ANS':
+        if (isShift) T.insertChar(state.editor, '%', 'postfix');
+        else if (isAlpha) T.insertChar(state.editor, 'PreAns', 'var');
+        else T.insertChar(state.editor, 'Ans', 'var');
+        break;
+      case 'FRAC':
+        if (isAlpha) T.insertChar(state.editor, '÷R', 'op');
+        else T.insertFrac(state.editor);
+        break;
+      case 'SQRT':
+        if (isShift) T.insertNRoot(state.editor, '3');
+        else if (isAlpha) T.insertNRoot(state.editor);
+        else T.insertSqrt(state.editor);
+        break;
+      case 'SQ':
+        T.insertSup(state.editor, isShift ? '3' : '2');
+        break;
+      case 'POW':
+        if (isShift) T.insertNRoot(state.editor);
+        else T.insertSup(state.editor);
+        break;
+      case 'LOGBASE':
+        if (isShift) { T.insertChar(state.editor, '1'); T.insertChar(state.editor, '0'); T.insertSup(state.editor); }
+        else T.insertLogBase(state.editor);
+        break;
+      case 'LN':
+        if (isShift) { T.insertChar(state.editor, 'e', 'const'); T.insertSup(state.editor); }
+        else T.insertFunc(state.editor, 'ln', 'ln(');
+        break;
+      case 'NEG':
+        if (isShift) T.insertFunc(state.editor, 'log', 'log(');
+        else if (isAlpha) T.insertChar(state.editor, 'A', 'var');
+        else T.insertChar(state.editor, '-', 'op');
+        break;
+      case 'INV':
+        if (isShift) T.insertChar(state.editor, '!', 'postfix');
+        else if (isAlpha) T.insertChar(state.editor, 'C', 'var');
+        else T.insertSup(state.editor, '-1');
+        break;
+      case 'SIN':
+        if (isShift) T.insertFunc(state.editor, 'asin', 'sin⁻¹(');
+        else if (isAlpha) T.insertChar(state.editor, 'D', 'var');
+        else T.insertFunc(state.editor, 'sin', 'sin(');
+        break;
+      case 'COS':
+        if (isShift) T.insertFunc(state.editor, 'acos', 'cos⁻¹(');
+        else if (isAlpha) T.insertChar(state.editor, 'E', 'var');
+        else T.insertFunc(state.editor, 'cos', 'cos(');
+        break;
+      case 'TAN':
+        if (isShift) T.insertFunc(state.editor, 'atan', 'tan⁻¹(');
+        else if (isAlpha) T.insertChar(state.editor, 'F', 'var');
+        else T.insertFunc(state.editor, 'tan', 'tan(');
+        break;
+      case 'LPAREN':
+        if (isShift) T.insertAbs(state.editor);
+        else if (isAlpha) T.insertChar(state.editor, 'X', 'var');
+        else T.insertChar(state.editor, '(', 'char');
+        break;
+      case 'RPAREN':
+        if (isShift) T.insertChar(state.editor, ',', 'char');
+        else if (isAlpha) T.insertChar(state.editor, 'Y', 'var');
+        else T.insertChar(state.editor, ')', 'char');
+        break;
+      case 'VAR_X':
+        if (isShift) T.insertSum(state.editor);
+        else T.insertChar(state.editor, 'X', 'var');
+        break;
+      case 'INTEG':
+        if (isShift) T.insertDeriv(state.editor);
+        else T.insertInteg(state.editor);
+        break;
+      default: break;
+    }
+    pushKeylog(cap);
+    renderLCD();
+  }
+
+  // ---------- Solver Shared Keypad Routing ----------
+  function getSolverInputs() {
+    return Array.from(elLcdPanel.querySelectorAll('input.solver-input'));
+  }
+
+  function setActiveSolverInput(inp, fresh = true) {
+    getSolverInputs().forEach((el) => el.classList.remove('active-cell'));
+    state.activeSolverInput = inp || null;
+    state.solverInputFresh = fresh;
+    if (inp) {
+      inp.classList.add('active-cell');
+      if (inp.scrollIntoView) inp.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  function bindSolverInputs() {
+    const inputs = getSolverInputs();
+    inputs.forEach((inp) => {
+      inp.addEventListener('focus', () => setActiveSolverInput(inp, true));
+      inp.addEventListener('click', () => setActiveSolverInput(inp, true));
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); triggerSolverAction(true); }
+      });
+    });
+    if (inputs.length > 0) setActiveSolverInput(inputs[0], true);
+  }
+
+  function triggerSolverAction(advance = false) {
+    const actionBtn = $('eq-solve') || $('iq-go') || $('vec-calc') || $('tb-run') || $('bn-go') || $('tvm-run') || $('geom-run') || $('m-add');
+    if (actionBtn) actionBtn.click();
+    if (advance) {
+      const inputs = getSolverInputs();
+      if (inputs.length > 1 && state.activeSolverInput) {
+        const idx = inputs.indexOf(state.activeSolverInput);
+        if (idx !== -1 && idx < inputs.length - 1) setActiveSolverInput(inputs[idx + 1], true);
+      }
+    }
+  }
+
+  function renderRowsHTML(rows) {
+    return (rows || []).map((row) => {
+      const k = Array.isArray(row) ? row[0] : (row.label ?? '');
+      const v = Array.isArray(row) ? row[1] : (row.value ?? '');
+      return `
+      <div class="res-row">
+        <span class="rk">${escHTML(k)}</span>
+        <span class="rv">${formatRustTextToHTML(v)}</span>
+      </div>
+    `;
+    }).join('');
+  }
+
+  function handleSolverKey(key, cap) {
+    if (key === 'SHIFT') { state.shift = !state.shift; state.alpha = false; renderStatusFlags(); return; }
+    if (key === 'ALPHA') { state.alpha = !state.alpha; state.shift = false; renderStatusFlags(); return; }
+    const isShift = state.shift, isAlpha = state.alpha;
+    state.shift = false; state.alpha = false;
+    renderStatusFlags();
+    pushKeylog(cap);
+
+    if (state.mode === '6') { handleStatsKey(key); return; }
+    if (state.mode === '3') {
+      const bm = { SQ: 10, POW: 16, LOGBASE: 2, LN: 8 };
+      if (bm[key]) { state.baseCur = bm[key]; renderActiveSolverPanel(); return; }
+    }
+
+    const inputs = getSolverInputs();
+    if (inputs.length === 0) return;
+    if (!state.activeSolverInput || !elLcdPanel.contains(state.activeSolverInput)) setActiveSolverInput(inputs[0], true);
+    const inp = state.activeSolverInput;
+    const isFormula = inp.id === 'tb-fx';
+    const isBase = inp.id === 'bn-input';
+
+    if (['LEFT', 'RIGHT', 'UP', 'DOWN'].includes(key)) {
+      const idx = inputs.indexOf(inp);
+      const next = (key === 'RIGHT' || key === 'DOWN') ? (idx + 1) % inputs.length : (idx - 1 + inputs.length) % inputs.length;
+      setActiveSolverInput(inputs[next], true);
+      return;
+    }
+    if (key === 'EQ') { triggerSolverAction(true); return; }
+    if (key === 'AC') { inp.value = ''; state.solverInputFresh = false; return; }
+    if (key === 'DEL') { inp.value = inp.value.slice(0, -1); state.solverInputFresh = false; return; }
+
+    let ch = null;
+    if (/^[0-9]$/.test(key)) ch = key;
+    else if (key === 'DOT') ch = '.';
+    else if (key === 'NEG' || key === 'SUB') {
+      if (isAlpha && isBase) ch = 'A';
+      else if (!isFormula && !isBase && (state.solverInputFresh || inp.value === '')) ch = '-';
+      else if (!isFormula && !isBase) { inp.value = inp.value.startsWith('-') ? inp.value.slice(1) : '-' + inp.value; state.solverInputFresh = false; return; }
+      else ch = '-';
+    } else if (isBase && isAlpha) {
+      const hexMap = { DMS: 'B', INV: 'C', SIN: 'D', COS: 'E', TAN: 'F' };
+      if (hexMap[key]) ch = hexMap[key];
+    } else if (isFormula) {
+      const fm = { ADD: '+', MUL: '*', DIV: '/', LPAREN: '(', RPAREN: ')', VAR_X: 'x', SQ: '^2', POW: '^', SQRT: 'sqrt(', SIN: 'sin(', COS: 'cos(', TAN: 'tan(', LN: 'ln(' };
+      if (fm[key]) ch = fm[key];
+    } else if (key === 'DIV' || key === 'FRAC') ch = '/';
+
+    if (ch !== null) {
+      inp.value = state.solverInputFresh ? ch : inp.value + ch;
+      state.solverInputFresh = false;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  function renderActiveSolverPanel() {
+    state.activeSolverInput = null;
+    state.solverInputFresh = true;
+    switch (state.mode) {
+      case '3': renderBaseNPanel(); break;
+      case '4': renderMatrixPanel(); break;
+      case '5': renderVectorPanel(); break;
+      case '6': renderStatsPanel(); break;
+      case '7': renderTablePanel(); break;
+      case '8': renderEqnPanel(); break;
+      case '9': renderIneqPanel(); break;
+      case 'B': renderTvmPanel(); break;
+      case 'C': renderGeomPanel(); break;
+      default: selectMode('1'); return;
+    }
+    bindSolverInputs();
+  }
+
+  // ---------- Mode 3: Base-N (Rust /api/basen) ----------
+  function renderBaseNPanel() {
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>3: Hệ cơ số (Rust)</span>
+        <div class="solver-tabs">
+          ${[10, 16, 8, 2].map((b) => `<button class="stab${state.baseCur === b ? ' active' : ''}" data-base="${b}">${b === 10 ? 'DEC' : b === 16 ? 'HEX' : b === 8 ? 'OCT' : 'BIN'}</button>`).join('')}
+        </div>
+      </div>
+      <div class="solver-row">
+        <label style="font-size:11px;font-weight:700;">Giá trị:</label>
+        <input id="bn-input" class="solver-input" value="${escHTML(state.baseVal)}" />
+        <button id="bn-go" class="solver-btn">Đổi</button>
+      </div>
+      <div id="bn-res" class="solver-result"></div>
+    `;
+    const run = async () => {
+      state.baseVal = $('bn-input').value.trim() || '0';
+      const data = await apiPost('/api/basen', { base: state.baseCur, val: state.baseVal });
+      $('bn-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk" style="color:#991b1b;">${escHTML(data.error)}</span></div>`;
+    };
+    elLcdPanel.querySelectorAll('[data-base]').forEach((b) => {
+      b.onclick = () => { state.baseCur = parseInt(b.dataset.base, 10); renderActiveSolverPanel(); };
+    });
+    $('bn-go').onclick = run;
+    $('bn-input').oninput = run;
+    run();
+  }
+
+  // ---------- Mode 4: Matrix (Rust /api/matrix) ----------
+  function renderMatrixPanel() {
+    const n = state.matSize;
+    const grid = (p, def) => `<div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:2px;">` +
+      Array.from({ length: n * n }, (_, k) => {
+        const i = Math.floor(k / n), j = k % n;
+        return `<input class="solver-input" id="${p}_${i}_${j}" value="${def[k] ?? 0}" style="text-align:center;padding:2px;" />`;
+      }).join('') + `</div>`;
+    const defA = n === 2 ? [1, 2, 3, 4] : [1, 2, 0, 0, 1, 1, 2, 0, 1];
+    const defB = n === 2 ? [5, 6, 7, 8] : [2, 0, 1, 1, 1, 0, 0, 2, 1];
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>4: Ma trận ${n}×${n}</span>
+        <div class="solver-tabs">
+          <button class="stab${n === 2 ? ' active' : ''}" data-ms="2">2×2</button>
+          <button class="stab${n === 3 ? ' active' : ''}" data-ms="3">3×3</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div><div style="font-size:10px;font-weight:700;">Ma trận A</div>${grid('a', defA)}</div>
+        <div><div style="font-size:10px;font-weight:700;">Ma trận B</div>${grid('b', defB)}</div>
+      </div>
+      <div class="solver-row" style="gap:3px;flex-wrap:wrap;">
+        <button id="m-add" class="solver-btn" data-op="add">A+B</button>
+        <button class="solver-btn" data-op="sub">A−B</button>
+        <button class="solver-btn" data-op="mul">A×B</button>
+        <button class="solver-btn" data-op="det">det(A)</button>
+        <button class="solver-btn" data-op="inv">A⁻¹</button>
+        <button class="solver-btn" data-op="tr">Aᵀ</button>
+      </div>
+      <div id="mat-res" class="solver-result"></div>
+    `;
+    elLcdPanel.querySelectorAll('[data-ms]').forEach((b) => { b.onclick = () => { state.matSize = parseInt(b.dataset.ms, 10); renderActiveSolverPanel(); }; });
+    const run = async (op) => {
+      const p = { n, op };
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        p[`a_${i}_${j}`] = $(`a_${i}_${j}`).value;
+        p[`b_${i}_${j}`] = $(`b_${i}_${j}`).value;
+      }
+      const data = await apiPost('/api/matrix', p);
+      $('mat-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk" style="color:#991b1b;">${escHTML(data.error)}</span></div>`;
+    };
+    elLcdPanel.querySelectorAll('[data-op]').forEach((b) => { b.onclick = () => run(b.dataset.op); });
+    run('det');
+  }
+
+  // ---------- Mode 5: Vector Oxyz (Rust /api/vector) ----------
+  function renderVectorPanel() {
+    const d = state.vecDim;
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>5: Vectơ ${d === 2 ? 'Oxy' : 'Oxyz'}</span>
+        <div class="solver-tabs">
+          <button class="stab${d === 2 ? ' active' : ''}" data-vd="2">2D</button>
+          <button class="stab${d === 3 ? ' active' : ''}" data-vd="3">3D</button>
+        </div>
+      </div>
+      <div class="solver-row">
+        <span style="font-size:11px;font-weight:700;">u⃗ =</span>
+        ${Array.from({ length: d }, (_, i) => `<input id="u${i}" class="solver-input" value="${[1, 2, 2][i]}" style="text-align:center;" />`).join('')}
+      </div>
+      <div class="solver-row">
+        <span style="font-size:11px;font-weight:700;">v⃗ =</span>
+        ${Array.from({ length: d }, (_, i) => `<input id="v${i}" class="solver-input" value="${[3, 0, 4][i]}" style="text-align:center;" />`).join('')}
+        <button id="vec-calc" class="solver-btn">Tính</button>
+      </div>
+      <div id="vec-res" class="solver-result"></div>
+    `;
+    elLcdPanel.querySelectorAll('[data-vd]').forEach((b) => { b.onclick = () => { state.vecDim = parseInt(b.dataset.vd, 10); renderActiveSolverPanel(); }; });
+    const run = async () => {
+      const p = { dim: d, angle: state.settings.angleUnit };
+      for (let i = 0; i < d; i++) { p[`u${i}`] = $(`u${i}`).value; p[`v${i}`] = $(`v${i}`).value; }
+      const data = await apiPost('/api/vector', p);
+      $('vec-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk">${escHTML(data.error)}</span></div>`;
+    };
+    $('vec-calc').onclick = run;
+    run();
+  }
+
+  // ---------- Mode 6: Statistics Spreadsheet (Rust /api/stats) ----------
+  function ensureStatTailRow() {
+    const rows = state.statRows;
+    if (rows.length === 0 || rows[rows.length - 1].x !== '') rows.push({ x: '', f: '1' });
+  }
+
+  async function computeStatsNow() {
+    const parts = [];
+    for (const r of state.statRows) {
+      if (r.x === '') continue;
+      parts.push(`${r.x}:${state.statShowFreq ? (r.f || '1') : '1'}`);
+    }
+    if (parts.length === 0) { showToast('Nhập ít nhất 1 số hạng rồi nhấn ='); return; }
+    const data = await apiPost('/api/stats', { data: parts.join(';') });
+    if (data.ok) {
+      state.statLastRows = data.rows;
+      state.statView = 'result';
+      renderStatsPanel();
+    } else {
+      showToast(data.error || 'Lỗi dữ liệu thống kê');
+    }
+  }
+
+  function handleStatsKey(key) {
+    if (state.statView === 'result') {
+      if (key === 'AC' || key === 'OPTN' || key === 'LEFT' || key === 'UP') {
+        state.statView = 'table';
+        renderStatsPanel();
+      }
+      return;
+    }
+    if (key === 'OPTN') { computeStatsNow(); return; }
+    if (key === 'AC') {
+      state.statEditing = false; state.statBuffer = '';
+      renderStatsPanel();
+      return;
+    }
+    if (key === 'DEL') {
+      if (state.statEditing) {
+        state.statBuffer = state.statBuffer.slice(0, -1);
+      } else {
+        const row = state.statRows[state.statCursor.row];
+        if (row && state.statRows.length > 1) {
+          state.statRows.splice(state.statCursor.row, 1);
+          state.statCursor.row = Math.min(state.statCursor.row, state.statRows.length - 1);
+          ensureStatTailRow();
+        }
+      }
+      renderStatsPanel();
+      return;
+    }
+    if (key === 'UP' || key === 'DOWN' || key === 'LEFT' || key === 'RIGHT') {
+      if (state.statEditing) commitStatCell(false);
+      if (key === 'UP') state.statCursor.row = Math.max(0, state.statCursor.row - 1);
+      else if (key === 'DOWN') state.statCursor.row = Math.min(state.statRows.length - 1, state.statCursor.row + 1);
+      else if (state.statShowFreq && (key === 'LEFT' || key === 'RIGHT')) {
+        state.statCursor.col = state.statCursor.col === 'x' ? 'f' : 'x';
+      }
+      renderStatsPanel();
+      return;
+    }
+    if (key === 'EQ') {
+      if (state.statEditing && state.statBuffer !== '') {
+        commitStatCell(true);
+      } else {
+        computeStatsNow();
+      }
+      return;
+    }
+    let ch = null;
+    if (/^[0-9]$/.test(key)) ch = key;
+    else if (key === 'DOT') ch = '.';
+    else if (key === 'NEG' || key === 'SUB') ch = '-';
+    if (ch !== null) {
+      if (!state.statEditing) { state.statEditing = true; state.statBuffer = ch; }
+      else state.statBuffer += ch;
+      renderStatsPanel();
+    }
+  }
+
+  function commitStatCell(advance) {
+    const r = state.statRows[state.statCursor.row];
+    if (!r) return;
+    if (state.statCursor.col === 'x') r.x = state.statBuffer.trim();
+    else r.f = state.statBuffer.trim() || '1';
+    state.statEditing = false;
+    state.statBuffer = '';
+    ensureStatTailRow();
+    if (advance) {
+      if (state.statShowFreq && state.statCursor.col === 'x') {
+        state.statCursor.col = 'f';
+      } else {
+        state.statCursor.col = 'x';
+        state.statCursor.row = Math.min(state.statRows.length - 1, state.statCursor.row + 1);
+      }
+    }
+    renderStatsPanel();
+  }
+
+  function renderStatsPanel() {
+    ensureStatTailRow();
+    if (state.statView === 'result') {
+      elLcdPanel.innerHTML = `
+        <div class="solver-bar">
+          <span>6: Kết quả Thống kê (Rust)</span>
+          <button id="st-back" class="stab active">← Bảng số</button>
+        </div>
+        <div class="solver-result">${renderRowsHTML(state.statLastRows || [])}</div>
+      `;
+      $('st-back').onclick = () => { state.statView = 'table'; renderStatsPanel(); };
+      return;
+    }
+    const countValid = state.statRows.filter((r) => r.x !== '').length;
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>6: Thống kê (${countValid} số)</span>
+        <div class="solver-tabs">
+          <button id="st-freq" class="stab${state.statShowFreq ? ' active' : ''}">Freq:${state.statShowFreq ? 'ON' : 'OFF'}</button>
+          <button id="st-clr" class="stab">Xóa</button>
+          <button id="st-calc" class="stab active">OPTN</button>
+        </div>
+      </div>
+      <div class="stat-table-wrap">
+        <table class="stat-table">
+          <thead><tr><th>#</th><th>x</th>${state.statShowFreq ? '<th>Freq</th>' : ''}</tr></thead>
+          <tbody>
+            ${state.statRows.map((r, i) => `
+              <tr>
+                <td class="st-idx">${i + 1}</td>
+                <td class="st-cell${state.statCursor.row === i && state.statCursor.col === 'x' ? ' active' : ''}" data-r="${i}" data-c="x">${escHTML(r.x)}</td>
+                ${state.statShowFreq ? `<td class="st-cell${state.statCursor.row === i && state.statCursor.col === 'f' ? ' active' : ''}" data-r="${i}" data-c="f">${escHTML(r.x === '' ? '' : r.f)}</td>` : ''}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="stat-entry-bar">
+        <span>${state.statCursor.col}[${state.statCursor.row + 1}] =</span>
+        <span class="stat-entry-val">${state.statEditing ? escHTML(state.statBuffer) + '<span class="m-cursor"></span>' : 'Bấm số rồi = để xuống dòng'}</span>
+      </div>
+    `;
+    $('st-freq').onclick = () => { state.statShowFreq = !state.statShowFreq; state.statCursor.col = 'x'; renderStatsPanel(); };
+    $('st-clr').onclick = () => { state.statRows = [{ x: '', f: '1' }]; state.statCursor = { row: 0, col: 'x' }; state.statEditing = false; state.statBuffer = ''; renderStatsPanel(); };
+    $('st-calc').onclick = computeStatsNow;
+    elLcdPanel.querySelectorAll('.st-cell').forEach((td) => {
+      td.onclick = () => {
+        if (state.statEditing) commitStatCell(false);
+        state.statCursor = { row: parseInt(td.dataset.r, 10), col: td.dataset.c };
+        renderStatsPanel();
+      };
+    });
+  }
+
+  // ---------- Mode 7: Table f(x) (Rust /api/table) ----------
+  function renderTablePanel() {
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar"><span>7: Bảng giá trị f(x)</span></div>
+      <div class="solver-row">
+        <span style="font-size:11px;font-weight:700;">f(x)=</span>
+        <input id="tb-fx" class="solver-input" value="x^2 - 2x" />
+      </div>
+      <div class="solver-row">
+        <input id="tb-st" class="solver-input" value="-2" placeholder="Start" style="text-align:center;" />
+        <input id="tb-en" class="solver-input" value="4" placeholder="End" style="text-align:center;" />
+        <input id="tb-sp" class="solver-input" value="1" placeholder="Step" style="text-align:center;" />
+        <button id="tb-run" class="solver-btn">Lập bảng</button>
+      </div>
+      <div id="tb-res" class="solver-result"></div>
+    `;
+    const run = async () => {
+      const data = await apiPost('/api/table', {
+        fx: $('tb-fx').value, start: $('tb-st').value, end: $('tb-en').value, step: $('tb-sp').value, angle: state.settings.angleUnit
+      });
+      $('tb-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk">${escHTML(data.error)}</span></div>`;
+    };
+    $('tb-run').onclick = run;
+    run();
+  }
+
+  // ---------- Mode 8: Equations & Systems (Rust /api/eqn) ----------
+  function renderEqnPanel() {
+    const t = state.eqnTab;
+    let body = '';
+    if (t === 'quad') {
+      body = `<div class="solver-row">
+        <input id="eq-a" class="solver-input" value="1" /><span>x²+</span>
+        <input id="eq-b" class="solver-input" value="-5" /><span>x+</span>
+        <input id="eq-c" class="solver-input" value="6" /><span>=0</span>
+        <button id="eq-solve" class="solver-btn">Giải</button>
+      </div>`;
+    } else if (t === 'cubic') {
+      body = `<div class="solver-row">
+        <input id="eq-a" class="solver-input" value="1" />
+        <input id="eq-b" class="solver-input" value="-6" />
+        <input id="eq-c" class="solver-input" value="11" />
+        <input id="eq-d" class="solver-input" value="-6" />
+        <button id="eq-solve" class="solver-btn">Giải</button>
+      </div>`;
+    } else if (t === 'sys2') {
+      body = `<div class="solver-row"><input id="a1" class="solver-input" value="2" /><span>x+</span><input id="b1" class="solver-input" value="1" /><span>y=</span><input id="c1" class="solver-input" value="5" /></div>
+      <div class="solver-row"><input id="a2" class="solver-input" value="1" /><span>x+</span><input id="b2" class="solver-input" value="-1" /><span>y=</span><input id="c2" class="solver-input" value="1" /><button id="eq-solve" class="solver-btn">Giải</button></div>`;
+    } else {
+      const def = [[1, 1, 1, 6], [2, -1, 1, 3], [1, 2, -1, 2]];
+      body = def.map((row, i) => `<div class="solver-row">${row.map((v, j) => `<input id="m${i}${j}" class="solver-input" value="${v}" style="text-align:center;" />`).join('')}${i === 2 ? '<button id="eq-solve" class="solver-btn">Giải</button>' : ''}</div>`).join('');
+    }
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>8: PT / Hệ PT</span>
+        <div class="solver-tabs">
+          <button class="stab${t === 'quad' ? ' active' : ''}" data-et="quad">Bậc 2</button>
+          <button class="stab${t === 'cubic' ? ' active' : ''}" data-et="cubic">Bậc 3</button>
+          <button class="stab${t === 'sys2' ? ' active' : ''}" data-et="sys2">Hệ 2</button>
+          <button class="stab${t === 'sys3' ? ' active' : ''}" data-et="sys3">Hệ 3</button>
+        </div>
+      </div>
+      ${body}
+      <div id="eq-res" class="solver-result"></div>
+    `;
+    elLcdPanel.querySelectorAll('[data-et]').forEach((b) => { b.onclick = () => { state.eqnTab = b.dataset.et; renderActiveSolverPanel(); }; });
+    const run = async () => {
+      const p = { tab: t };
+      if (t === 'quad') { p.a = $('eq-a').value; p.b = $('eq-b').value; p.c = $('eq-c').value; }
+      else if (t === 'cubic') { p.a = $('eq-a').value; p.b = $('eq-b').value; p.c = $('eq-c').value; p.d = $('eq-d').value; }
+      else if (t === 'sys2') { ['a1', 'b1', 'c1', 'a2', 'b2', 'c2'].forEach((k) => p[k] = $(k).value); }
+      else { for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) p[`m${i}${j}`] = $(`m${i}${j}`).value; }
+      const data = await apiPost('/api/eqn', p);
+      $('eq-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk">${escHTML(data.error)}</span></div>`;
+    };
+    $('eq-solve').onclick = run;
+    run();
+  }
+
+  // ---------- Mode 9: Inequality (Rust /api/ineq) ----------
+  function renderIneqPanel() {
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>9: Bất PT bậc ${state.ineqDeg}</span>
+        <div class="solver-tabs">
+          <button class="stab${state.ineqDeg === 2 ? ' active' : ''}" data-idg="2">Bậc 2</button>
+          <button class="stab${state.ineqDeg === 3 ? ' active' : ''}" data-idg="3">Bậc 3</button>
+          ${['>', '>=', '<', '<='].map((op) => `<button class="stab${state.ineqOp === op ? ' active' : ''}" data-iop="${op}">${op === '>=' ? '≥' : op === '<=' ? '≤' : op}</button>`).join('')}
+        </div>
+      </div>
+      <div class="solver-row">
+        <input id="iq-a" class="solver-input" value="1" />
+        <input id="iq-b" class="solver-input" value="-5" />
+        <input id="iq-c" class="solver-input" value="6" />
+        ${state.ineqDeg === 3 ? '<input id="iq-d" class="solver-input" value="0" />' : ''}
+        <button id="iq-go" class="solver-btn">Giải</button>
+      </div>
+      <div id="iq-res" class="solver-result"></div>
+    `;
+    elLcdPanel.querySelectorAll('[data-idg]').forEach((b) => { b.onclick = () => { state.ineqDeg = parseInt(b.dataset.idg, 10); renderActiveSolverPanel(); }; });
+    elLcdPanel.querySelectorAll('[data-iop]').forEach((b) => { b.onclick = () => { state.ineqOp = b.dataset.iop; renderActiveSolverPanel(); }; });
+    const run = async () => {
+      const p = { deg: state.ineqDeg, op: state.ineqOp, a: $('iq-a').value, b: $('iq-b').value, c: $('iq-c').value };
+      if (state.ineqDeg === 3) p.d = $('iq-d').value;
+      const data = await apiPost('/api/ineq', p);
+      $('iq-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk">${escHTML(data.error)}</span></div>`;
+    };
+    $('iq-go').onclick = run;
+    run();
+  }
+
+  // ---------- Mode B: TVM Financial (Rust /api/tvm) ----------
+  function renderTvmPanel() {
+    const t = state.tvmTab;
+    let body = '';
+    if (t === 'simple') {
+      body = `<div class="solver-row">
+        <label style="font-size:10px;">Vốn P</label><input id="tv-p" class="solver-input" value="100000000" />
+        <label style="font-size:10px;">r%</label><input id="tv-r" class="solver-input" value="6.5" style="max-width:52px;" />
+        <label style="font-size:10px;">n</label><input id="tv-n" class="solver-input" value="3" style="max-width:44px;" />
+        <button id="tvm-run" class="solver-btn">Tính</button>
+      </div>`;
+    } else if (t === 'compound') {
+      const cm = state.tvmCompMode;
+      body = `<div class="solver-tabs" style="margin-bottom:3px;">
+        <button class="stab${cm === '0' ? ' active' : ''}" data-cm="0">Tính FV</button>
+        <button class="stab${cm === '1' ? ' active' : ''}" data-cm="1">Tính PV</button>
+        <button class="stab${cm === '2' ? ' active' : ''}" data-cm="2">Tìm n</button>
+      </div>
+      <div class="solver-row">
+        <input id="tv-v1" class="solver-input" value="100000000" title="${cm === '1' ? 'FV' : 'PV'}" />
+        <input id="tv-r" class="solver-input" value="7" style="max-width:46px;" title="Lãi suất r%/năm" />
+        ${cm === '2'
+          ? '<input id="tv-v2" class="solver-input" value="200000000" title="FV đích" />'
+          : '<input id="tv-n" class="solver-input" value="5" style="max-width:40px;" title="Số năm n" />'}
+        <input id="tv-m" class="solver-input" value="12" style="max-width:38px;" title="Số kỳ/năm m" />
+        <button id="tvm-run" class="solver-btn">Tính</button>
+      </div>`;
+    } else {
+      const pm = state.tvmPerMode;
+      body = `<div class="solver-tabs" style="margin-bottom:3px;">
+        <button class="stab${pm === 'loan' ? ' active' : ''}" data-pm="loan">Vay trả góp PMT</button>
+        <button class="stab${pm === 'save' ? ' active' : ''}" data-pm="save">Gửi góp đều FV</button>
+      </div>
+      <div class="solver-row">
+        <input id="tv-amt" class="solver-input" value="${pm === 'loan' ? '500000000' : '5000000'}" />
+        <input id="tv-r" class="solver-input" value="0.8" style="max-width:48px;" title="r%/kỳ" />
+        <input id="tv-n" class="solver-input" value="60" style="max-width:44px;" title="Số kỳ" />
+        <button id="tvm-run" class="solver-btn">Tính</button>
+      </div>`;
+    }
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>B: TVM Tài chính</span>
+        <div class="solver-tabs">
+          <button class="stab${t === 'simple' ? ' active' : ''}" data-tv="simple">1:Lãi đơn</button>
+          <button class="stab${t === 'compound' ? ' active' : ''}" data-tv="compound">2:Lãi kép</button>
+          <button class="stab${t === 'periodic' ? ' active' : ''}" data-tv="periodic">3:TT kỳ</button>
+        </div>
+      </div>
+      ${body}
+      <div id="tvm-res" class="solver-result"></div>
+    `;
+    elLcdPanel.querySelectorAll('[data-tv]').forEach((b) => { b.onclick = () => { state.tvmTab = b.dataset.tv; renderActiveSolverPanel(); }; });
+    elLcdPanel.querySelectorAll('[data-cm]').forEach((b) => { b.onclick = () => { state.tvmCompMode = b.dataset.cm; renderActiveSolverPanel(); }; });
+    elLcdPanel.querySelectorAll('[data-pm]').forEach((b) => { b.onclick = () => { state.tvmPerMode = b.dataset.pm; renderActiveSolverPanel(); }; });
+    const run = async () => {
+      const p = { tab: t };
+      if (t === 'simple') { p.p = $('tv-p').value; p.r = $('tv-r').value; p.n = $('tv-n').value; }
+      else if (t === 'compound') {
+        p.cm = state.tvmCompMode; p.v1 = $('tv-v1').value; p.r = $('tv-r').value; p.m = $('tv-m').value;
+        if ($('tv-n')) p.n = $('tv-n').value;
+        if ($('tv-v2')) p.v2 = $('tv-v2').value;
+      } else {
+        p.pm = state.tvmPerMode; p.amt = $('tv-amt').value; p.r = $('tv-r').value; p.n = $('tv-n').value;
+      }
+      const data = await apiPost('/api/tvm', p);
+      $('tvm-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk">${escHTML(data.error)}</span></div>`;
+    };
+    $('tvm-run').onclick = run;
+    run();
+  }
+
+  // ---------- Mode C: GEOM Geometry (Rust /api/geom) ----------
+  const GEOM_CONFIGS = {
+    dist: {
+      subs: [['pts', 'A–B'], ['pt_line2', 'M–Δ 2D'], ['pt_plane', 'M–(P)'], ['pt_line3', 'M–d 3D']],
+      fields: {
+        pts: [['xA', '1'], ['yA', '2'], ['zA', '3'], ['xB', '4'], ['yB', '6'], ['zB', '3']],
+        pt_line2: [['xM', '1'], ['yM', '2'], ['a', '3'], ['b', '4'], ['c', '-1']],
+        pt_plane: [['xM', '1'], ['yM', '2'], ['zM', '3'], ['A', '1'], ['B', '-2'], ['C', '2'], ['D', '-1']],
+        pt_line3: [['xM', '1'], ['yM', '0'], ['zM', '2'], ['x0', '0'], ['y0', '1'], ['z0', '0'], ['ux', '1'], ['uy', '2'], ['uz', '2']]
+      }
+    },
+    angle: {
+      subs: [['lines', '2 đt / 2 MP'], ['line_plane', 'đt & (P)']],
+      fields: {
+        lines: [['u1', '1'], ['u2', '1'], ['u3', '0'], ['v1', '1'], ['v2', '0'], ['v3', '0']],
+        line_plane: [['ux', '1'], ['uy', '1'], ['uz', '1'], ['A', '1'], ['B', '0'], ['C', '0']]
+      }
+    },
+    inter: {
+      subs: [['lines2', '2 đt 2D'], ['line_plane', 'd ∩ (P)'], ['plane3', 'MP(A,B,C)']],
+      fields: {
+        lines2: [['a1', '1'], ['b1', '1'], ['c1', '-3'], ['a2', '1'], ['b2', '-1'], ['c2', '-1']],
+        line_plane: [['x0', '1'], ['y0', '0'], ['z0', '0'], ['ux', '1'], ['uy', '1'], ['uz', '1'], ['A', '1'], ['B', '1'], ['C', '1'], ['D', '-4']],
+        plane3: [['xA', '1'], ['yA', '0'], ['zA', '0'], ['xB', '0'], ['yB', '1'], ['zB', '0'], ['xC', '0'], ['yC', '0'], ['zC', '1']]
+      }
+    },
+    rel: {
+      subs: [['lines2', '2 đt 2D'], ['lines3', '2 đt Oxyz'], ['planes', '2 MP'], ['line_plane', 'd & (P)']],
+      fields: {
+        lines2: [['a1', '2'], ['b1', '-1'], ['c1', '3'], ['a2', '4'], ['b2', '-2'], ['c2', '-1']],
+        lines3: [['x1', '0'], ['y1', '0'], ['z1', '0'], ['u1', '1'], ['u2', '0'], ['u3', '0'], ['x2', '0'], ['y2', '1'], ['z2', '1'], ['v1', '0'], ['v2', '1'], ['v3', '0']],
+        planes: [['A1', '1'], ['B1', '-2'], ['C1', '1'], ['D1', '-3'], ['A2', '2'], ['B2', '-4'], ['C2', '2'], ['D2', '5']],
+        line_plane: [['x0', '1'], ['y0', '2'], ['z0', '0'], ['ux', '1'], ['uy', '1'], ['uz', '-2'], ['A', '1'], ['B', '1'], ['C', '1'], ['D', '-5']]
+      }
+    }
+  };
+
+  function getGeomSub() {
+    if (state.geomTab === 'dist') return state.geomDistSub;
+    if (state.geomTab === 'angle') return state.geomAngleSub;
+    if (state.geomTab === 'inter') return state.geomInterSub;
+    return state.geomRelSub;
+  }
+  function setGeomSub(v) {
+    if (state.geomTab === 'dist') state.geomDistSub = v;
+    else if (state.geomTab === 'angle') state.geomAngleSub = v;
+    else if (state.geomTab === 'inter') state.geomInterSub = v;
+    else state.geomRelSub = v;
+  }
+
+  function renderGeomPanel() {
+    const cfg = GEOM_CONFIGS[state.geomTab];
+    const sub = getGeomSub();
+    const fields = cfg.fields[sub] || [];
+    elLcdPanel.innerHTML = `
+      <div class="solver-bar">
+        <span>C: GEOM</span>
+        <div class="solver-tabs">
+          <button class="stab${state.geomTab === 'dist' ? ' active' : ''}" data-gt="dist">KC</button>
+          <button class="stab${state.geomTab === 'angle' ? ' active' : ''}" data-gt="angle">Góc</button>
+          <button class="stab${state.geomTab === 'inter' ? ' active' : ''}" data-gt="inter">Giao</button>
+          <button class="stab${state.geomTab === 'rel' ? ' active' : ''}" data-gt="rel">VTTĐ</button>
+        </div>
+      </div>
+      <div class="solver-tabs" style="margin-bottom:3px;flex-wrap:wrap;">
+        ${cfg.subs.map(([id, lbl]) => `<button class="stab${sub === id ? ' active' : ''}" data-gs="${id}">${lbl}</button>`).join('')}
+        <button id="geom-run" class="solver-btn" style="margin-left:auto;padding:2px 8px;">Tính</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(${fields.length <= 6 ? 3 : 4},1fr);gap:2px;">
+        ${fields.map(([lbl, def], idx) => `<div style="display:flex;align-items:center;gap:2px;"><span style="font-size:9px;font-weight:700;min-width:16px;">${lbl}</span><input id="g${idx}" class="solver-input" value="${def}" style="padding:1px 3px;text-align:center;" /></div>`).join('')}
+      </div>
+      <div id="geom-res" class="solver-result"></div>
+    `;
+    elLcdPanel.querySelectorAll('[data-gt]').forEach((b) => { b.onclick = () => { state.geomTab = b.dataset.gt; renderActiveSolverPanel(); }; });
+    elLcdPanel.querySelectorAll('[data-gs]').forEach((b) => { b.onclick = () => { setGeomSub(b.dataset.gs); renderActiveSolverPanel(); }; });
+    const run = async () => {
+      const p = { tab: state.geomTab, sub, angle: state.settings.angleUnit };
+      fields.forEach((_, idx) => { p[`g${idx}`] = $(`g${idx}`).value; });
+      const data = await apiPost('/api/geom', p);
+      $('geom-res').innerHTML = data.ok ? renderRowsHTML(data.rows) : `<div class="res-row"><span class="rk" style="color:#991b1b;">${escHTML(data.error)}</span></div>`;
+    };
+    $('geom-run').onclick = run;
+    run();
+  }
+
+  // ---------- Modals ----------
+  function openModal(title, html) {
+    elModalTitle.textContent = title;
+    elModalBody.innerHTML = html;
+    elModalBackdrop.classList.remove('hidden');
+  }
+  function closeModal() { elModalBackdrop.classList.add('hidden'); }
+
+  function openCopyrightModal() {
+    openModal('Thông báo bản quyền', `
+      <div class="copyright-card">
+        <div>MYCALC ver1.3.1 (Rust Native)</div>
+        <div>Tác giả: Đoàn Khoa Thọ</div>
+        <div>THPT Châu Văn Liêm</div>
+        <div>Mọi đóng góp ý kiến xin mail về</div>
+        <div><a href="mailto:dkthocvl@gmail.com">dkthocvl@gmail.com</a></div>
+      </div>
+      <div class="modal-actions"><button class="btn-primary" id="cr-ok">Đóng</button></div>
+    `);
+    $('cr-ok').onclick = closeModal;
+  }
+
+  function renderThemeSwatchesHTML(currentTheme) {
+    return `<div class="swatch-row">${SHELL_THEMES.map((t) => `
+      <button class="swatch-item" data-th="${t.id}" title="${t.name}">
+        <span class="swatch${currentTheme === t.id ? ' active' : ''}" style="background:${t.bg};"></span>
+        <span>${t.name}</span>
+      </button>
+    `).join('')}</div>`;
+  }
+
+  function openModelModal() {
+    const cur = state.settings.model;
+    openModal('Kiểu máy & Màu vỏ MYCALC', `
+      <div class="set-group"><div class="set-label">Màu vỏ máy</div>${renderThemeSwatchesHTML(state.settings.theme)}</div>
+      <div class="set-label">Kiểu máy</div>
+      <div class="pill-row">
+        <button class="opt-pill${cur === '580x' ? ' active' : ''}" data-md="580x">MYCALC 580X EDU</button>
+        <button class="opt-pill${cur === '570s' ? ' active' : ''}" data-md="570s">MYCALC 570S EDU</button>
+      </div>
+      <div class="modal-actions"><button class="btn-primary" id="md-ok">Xong</button></div>
+    `);
+    elModalBody.querySelectorAll('[data-th]').forEach((b) => { b.onclick = () => { state.settings.theme = b.dataset.th; saveSettings(); applySettingsToDOM(); openModelModal(); }; });
+    elModalBody.querySelectorAll('[data-md]').forEach((b) => { b.onclick = () => { state.settings.model = b.dataset.md; saveSettings(); applySettingsToDOM(); openModelModal(); }; });
+    $('md-ok').onclick = closeModal;
+  }
+
+  function openSettingsModal() {
+    const s = state.settings;
+    openModal('Cài đặt MYCALC Rust', `
+      <div class="set-group"><div class="set-label">Màu vỏ máy</div>${renderThemeSwatchesHTML(s.theme)}</div>
+      <div class="set-group">
+        <div class="set-label">Đơn vị góc</div>
+        <div class="pill-row">
+          ${['DEG', 'RAD', 'GRAD'].map((a) => `<button class="opt-pill${s.angleUnit === a ? ' active' : ''}" data-ang="${a}">${a}</button>`).join('')}
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="toggle-row">
+          <div><div class="set-label">Âm thanh bấm phím</div></div>
+          <label class="switch"><input id="set-snd" type="checkbox" ${s.sound ? 'checked' : ''} /><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="toggle-row">
+          <div><div class="set-label">Hiện nhật ký phím (Keylog)</div></div>
+          <label class="switch"><input id="set-kl" type="checkbox" ${s.showKeylog ? 'checked' : ''} /><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="set-reset">Đặt lại (Reset)</button>
+        <button class="btn-primary" id="set-done">Xong</button>
+      </div>
+    `);
+    elModalBody.querySelectorAll('[data-th]').forEach((b) => { b.onclick = () => { state.settings.theme = b.dataset.th; saveSettings(); applySettingsToDOM(); openSettingsModal(); }; });
+    elModalBody.querySelectorAll('[data-ang]').forEach((b) => { b.onclick = () => { state.settings.angleUnit = b.dataset.ang; saveSettings(); applySettingsToDOM(); renderLCD(); openSettingsModal(); }; });
+    $('set-snd').onchange = (e) => { state.settings.sound = e.target.checked; saveSettings(); };
+    $('set-kl').onchange = (e) => { state.settings.showKeylog = e.target.checked; saveSettings(); applySettingsToDOM(); };
+    $('set-reset').onclick = async () => { await resetAllVars(); closeModal(); };
+    $('set-done').onclick = closeModal;
+  }
+
+  function openUtilsModal() {
+    openModal('Tiện ích MYCALC Rust Native', `
+      <div class="set-desc">Lõi toán học biên dịch thuần <b>Rust Native</b> (0 thư viện ngoài, tốc độ micro giây).</div>
+      <div class="pill-row">
+        <button class="opt-pill" id="u-set">Cài đặt & Màu vỏ</button>
+        <button class="opt-pill" id="u-kl">${state.settings.showKeylog ? 'Ẩn Keylog' : 'Hiện Keylog'}</button>
+        <button class="opt-pill" id="u-cap">Chụp ảnh LCD</button>
+        <button class="opt-pill" id="u-about">Bản quyền</button>
+      </div>
+      <div class="modal-actions"><button class="btn-primary" id="u-close">Đóng</button></div>
+    `);
+    $('u-set').onclick = openSettingsModal;
+    $('u-kl').onclick = () => { state.settings.showKeylog = !state.settings.showKeylog; saveSettings(); applySettingsToDOM(); closeModal(); };
+    $('u-cap').onclick = async () => {
+      closeModal();
+      if (X) {
+        await X.exportLCDImage({
+          style: state.settings.lcdCaptureStyle,
+          modelName: 'MYCALC 580X EDU (Rust)',
+          statusText: `Math  ${state.settings.angleUnit}`,
+          modeLabel: elModeName.textContent,
+          exprText: elLcdExpr.textContent || '',
+          resultText: elLcdResult.textContent || ''
+        });
+        showToast('Đã chụp màn hình LCD!');
+      }
+    };
+    $('u-about').onclick = openCopyrightModal;
+    $('u-close').onclick = closeModal;
+  }
+
+  async function openFormulasModal() {
+    if (!state.formulasCache) {
+      const resp = await fetch('/api/formulas');
+      const data = await resp.json();
+      state.formulasCache = data.items || [];
+    }
+    const all = state.formulasCache;
+    let subj = 'all', q = '';
+    const draw = () => {
+      const list = all.filter((f) => (subj === 'all' || f.subject === subj) && (!q || f.title.toLowerCase().includes(q) || f.formula.toLowerCase().includes(q)));
+      $('for-list').innerHTML = list.map((f) => `
+        <div class="info-card">
+          <div class="info-card-head"><strong>${escHTML(f.title)}</strong><span class="lvl-tag">${escHTML(f.level)}</span></div>
+          <pre class="formula-pre">${escHTML(f.formula)}</pre>
+        </div>
+      `).join('') || '<div class="set-desc">Không tìm thấy công thức.</div>';
+    };
+    openModal('Sổ tay Công thức Toán – Lý – Hóa (Rust)', `
+      <input id="for-search" class="search-box" placeholder="Tìm nhanh: hằng đẳng thức, đạo hàm, mol, điện trở…" />
+      <div class="pill-row">
+        <button class="opt-pill active" data-fs="all">Tất cả</button>
+        <button class="opt-pill" data-fs="toan">Toán</button>
+        <button class="opt-pill" data-fs="ly">Vật Lý</button>
+        <button class="opt-pill" data-fs="hoa">Hóa Học</button>
+      </div>
+      <div id="for-list"></div>
+    `);
+    $('for-search').oninput = (e) => { q = e.target.value.trim().toLowerCase(); draw(); };
+    elModalBody.querySelectorAll('[data-fs]').forEach((b) => {
+      b.onclick = () => {
+        subj = b.dataset.fs;
+        elModalBody.querySelectorAll('[data-fs]').forEach((x) => x.classList.toggle('active', x === b));
+        draw();
+      };
+    });
+    draw();
+  }
+
+  function openGuidesModal() {
+    const list = global.MyCalcGuides || [];
+    openModal('Hướng dẫn bấm máy học sinh', list.map((g) => `
+      <div class="info-card">
+        <div class="info-card-head"><strong>${escHTML(g.title)}</strong><span class="lvl-tag">${escHTML(g.tag)}</span></div>
+        <div class="set-desc">${escHTML(g.desc)}</div>
+        <div class="guide-steps">${g.steps.map((s) => `<span class="kcap">${escHTML(s)}</span>`).join('')}</div>
+      </div>
+    `).join(''));
+  }
+
+  async function openCalcModal() {
+    if (T.isEmpty(state.editor)) { showToast('Nhập biểu thức chứa biến (vd: 2x+3) trước khi nhấn CALC'); return; }
+    const used = T.findUsedVariables(state.editor.root);
+    if (used.length === 0) { await evaluateCurrentExpression(false); return; }
+    openModal('Tính giá trị biểu thức (CALC)', `
+      ${used.map((v) => `<div class="prompt-field"><label>${v === 'X' ? 'x' : v} =</label><input id="cv-${v}" type="number" step="any" value="0" /></div>`).join('')}
+      <div class="modal-actions"><button class="btn-secondary" id="c-no">Hủy</button><button class="btn-primary" id="c-go">Tính ngay</button></div>
+    `);
+    $('c-no').onclick = closeModal;
+    $('c-go').onclick = async () => {
+      for (const v of used) await apiPost('/api/var', { op: 'set', name: v, val: $(`cv-${v}`).value });
+      closeModal();
+      await evaluateCurrentExpression(false);
+    };
+  }
+
+  function openSolveModal() {
+    if (T.isEmpty(state.editor)) { showToast('Nhập phương trình (vd: 2x+5=17) rồi nhấn SHIFT+CALC'); return; }
+    openModal('Giải phương trình tìm x (SOLVE)', `
+      <div class="prompt-field"><label>x₀ =</label><input id="solve-x0" type="number" step="any" value="0" /></div>
+      <div class="modal-actions"><button class="btn-secondary" id="s-no">Hủy</button><button class="btn-primary" id="s-go">Tìm nghiệm x</button></div>
+    `);
+    $('s-no').onclick = closeModal;
+    $('s-go').onclick = async () => {
+      const x0 = $('solve-x0').value || '0';
+      closeModal();
+      await evaluateCurrentExpression(false, x0);
+    };
+  }
+
+  async function openRecallModal() {
+    const data = await apiPost('/api/var', { op: 'get' });
+    openModal('Giá trị các biến nhớ (RECALL)', `
+      <div class="solver-result">${renderRowsHTML(data.rows || [])}</div>
+      <div class="modal-actions"><button class="btn-primary" id="rc-ok">Đóng</button></div>
+    `);
+    $('rc-ok').onclick = closeModal;
+  }
+
+  function openOptnModal() {
+    const fns = [
+      ['sinh(', 'sinh'], ['cosh(', 'cosh'], ['tanh(', 'tanh'],
+      ['arg(', 'arg'], ['conjg(', 'conjg'], ['ReP(', 'rep'], ['ImP(', 'imp']
+    ];
+    openModal('Tùy chọn hàm bổ sung (OPTN)', `
+      <div class="pill-row">
+        ${fns.map(([lbl, fn]) => `<button class="opt-pill" data-ofn="${fn}" data-olbl="${lbl}">${lbl})</button>`).join('')}
+      </div>
+    `);
+    elModalBody.querySelectorAll('[data-ofn]').forEach((b) => {
+      b.onclick = () => {
+        prepareEditAfterEval(false);
+        T.insertFunc(state.editor, b.dataset.ofn, b.dataset.olbl);
+        closeModal();
+        renderLCD();
+      };
+    });
+  }
+
+  function openConstantsModal() {
+    const cs = [
+      ['g (Trọng trường)', '9.80665'], ['c (Ánh sáng)', '299792458'], ['h (Planck)', '6.62607015e-34'],
+      ['N_A (Avogadro)', '6.02214076e23'], ['R (Khí lý tưởng)', '8.3144626']
+    ];
+    openModal('Hằng số Khoa học (CONST)', cs.map(([n, v]) => `
+      <div class="info-card" style="cursor:pointer;" data-cv="${v}"><strong>${n}</strong><div>${v}</div></div>
+    `).join(''));
+    elModalBody.querySelectorAll('[data-cv]').forEach((el) => {
+      el.onclick = () => {
+        prepareEditAfterEval(false);
+        for (const ch of el.dataset.cv) T.insertChar(state.editor, ch);
+        closeModal();
+        renderLCD();
+      };
+    });
+  }
+
+  function openUnitConvModal() {
+    openModal('Đổi đơn vị nhanh (CONV)', `
+      <div class="set-desc">1 inch = 2.54 cm · 1 rad = 57.29578° · 1 atm = 101325 Pa · 1 eV = 1.60218×10⁻¹⁹ J</div>
+      <div class="modal-actions"><button class="btn-primary" id="cv-ok">Đóng</button></div>
+    `);
+    $('cv-ok').onclick = closeModal;
+  }
+
+  async function resetAllVars() {
+    await apiPost('/api/var', { op: 'reset' });
+    state.hasMem = false;
+    T.clear(state.editor);
+    state.evaluated = false; state.lastResult = null;
+    showToast('Đã đặt lại toàn bộ biến nhớ trong Rust Engine!');
+    renderLCD();
+  }
+
+  // ---------- Event Binding ----------
+  function bindEvents() {
+    document.querySelectorAll('[data-key]').forEach((btn) => {
+      btn.addEventListener('click', () => handleKey(btn.dataset.key, btn));
+    });
+    elLcdExpr.addEventListener('click', (e) => {
+      if (!state.settings.touchLcd || (state.mode !== '1' && state.mode !== '2')) return;
+      const target = e.target.closest('[data-seq]');
+      if (target) {
+        state.evaluated = false;
+        T.setCursorById(state.editor, target.dataset.seq, parseInt(target.dataset.idx, 10));
+        renderLCD();
+      }
+    });
+    elFlagAngle.onclick = () => {
+      const order = ['DEG', 'RAD', 'GRAD'];
+      state.settings.angleUnit = order[(order.indexOf(state.settings.angleUnit) + 1) % 3];
+      saveSettings();
+      applySettingsToDOM();
+      renderLCD();
+    };
+    $('btn-brand-about').onclick = openCopyrightModal;
+    $('btn-open-formulas').onclick = openFormulasModal;
+    $('btn-open-guides').onclick = openGuidesModal;
+    $('btn-open-models').onclick = openModelModal;
+    $('btn-open-utils').onclick = openUtilsModal;
+    $('modal-close').onclick = closeModal;
+    elModalBackdrop.onclick = (e) => { if (e.target === elModalBackdrop) closeModal(); };
+    $('btn-kl-close').onclick = () => { state.settings.showKeylog = false; saveSettings(); applySettingsToDOM(); };
+    $('btn-kl-collapse').onclick = () => { elKeylogDock.classList.toggle('collapsed'); requestAnimationFrame(fitCalculatorToViewport); };
+    $('btn-kl-undo').onclick = () => { state.keylog.pop(); pushKeylog(''); };
+    $('btn-kl-clear').onclick = () => { state.keylog = []; elKeylogCount.textContent = '0 phím'; elKeylogBody.innerHTML = '<span class="keylog-empty">Đã xóa nhật ký phím.</span>'; };
+    $('btn-kl-copy').onclick = () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(state.keylog.join(' → '));
+      showToast('Đã sao chép chuỗi phím!');
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (!elModalBackdrop.classList.contains('hidden')) { if (e.key === 'Escape') closeModal(); return; }
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      const map = {
+        'Enter': 'EQ', '=': 'EQ', 'Backspace': 'DEL', 'Escape': 'AC',
+        'ArrowLeft': 'LEFT', 'ArrowRight': 'RIGHT', 'ArrowUp': 'UP', 'ArrowDown': 'DOWN',
+        '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV', '.': 'DOT', '(': 'LPAREN', ')': 'RPAREN',
+        '^': 'POW', 'x': 'VAR_X', 'm': 'MENU', 's': 'SD'
+      };
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handleKey(e.key); }
+      else if (map[e.key]) { e.preventDefault(); handleKey(map[e.key]); }
+    });
+
+    window.addEventListener('resize', fitCalculatorToViewport);
+  }
+
+  // ---------- Boot ----------
+  applySettingsToDOM();
+  bindEvents();
+  renderLCD();
+  if (elRustPerf) elRustPerf.textContent = 'Rust Native · Sẵn sàng';
+})(window);
+
+  </script>
+</body>
+</html>
